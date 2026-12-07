@@ -1,0 +1,90 @@
+<section class="p3-view-pane" aria-label="Pendientes">
+  <p3-view-header title="PENDIENTES" [accent]="activeCountLabel()" [forceLong]="true">
+    <div class="filter-rail">
+      @for (f of filters; track f.id) {
+        <button
+          class="filter-btn"
+          type="button"
+          [class.active]="store.taskFilter() === f.id"
+          (click)="store.setTaskFilter(f.id)"
+        >
+          {{ f.label }}
+        </button>
+      }
+    </div>
+    <button class="cta-new-event" type="button" (click)="toggleQuickBar()">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
+      </svg>
+      Nueva tarea
+    </button>
+  </p3-view-header>
+
+  @if (quickBarOpen()) {
+    <form class="task-quick-bar" (ngSubmit)="submitQuickTask()">
+      <input
+        #quickTitleInput
+        class="p3-input"
+        type="text"
+        name="quickTitle"
+        [(ngModel)]="quickTitle"
+        placeholder="Ej. Resolver guía de integrales..."
+        required
+      />
+      <select class="p3-select" name="quickSubject" [(ngModel)]="quickSubject">
+        <option value="Cálculo II|crimson|exam">Cálculo II</option>
+        <option value="Álgebra Lineal|cyan|delivery">Álgebra Lineal</option>
+        <option value="Diseño Visual|amber|delivery">Diseño Visual</option>
+        <option value="Humanidades|royal|delivery">Humanidades</option>
+      </select>
+      <input
+        class="p3-input"
+        type="text"
+        name="quickDue"
+        [(ngModel)]="quickDue"
+        placeholder="Ej. 02 nov"
+      />
+      <button class="cta-new-event" type="submit">Agregar</button>
+    </form>
+  }
+
+  <div class="tasks-list">
+    @if (store.filteredTasks().length === 0) {
+      <div class="agenda-empty tasks-empty">No hay pendientes en esta categoría.</div>
+    } @else {
+      @for (t of store.filteredTasks(); track t.id) {
+        <div [class]="'task-row type-' + t.type" [class.is-done]="t.done">
+          <button
+            class="task-check"
+            type="button"
+            aria-label="Marcar completado"
+            (click)="store.toggleTaskDone(t.id)"
+          >
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
+            </svg>
+          </button>
+          <div>
+            <div class="task-title">{{ t.title }}</div>
+            <div class="task-sub">{{ t.subject }} · {{ t.sub }}</div>
+          </div>
+          <span
+            class="task-due-badge"
+            [class.is-done-badge]="t.done"
+            [class.is-urgent]="!t.done && t.urgent"
+          >
+            {{ t.done ? 'LISTO' : t.due }}
+          </span>
+          <button
+            class="task-del-btn"
+            type="button"
+            aria-label="Eliminar tarea"
+            (click)="store.deleteTask(t.id)"
+          >
+            ✕
+          </button>
+        </div>
+      }
+    }
+  </div>
+</section>
