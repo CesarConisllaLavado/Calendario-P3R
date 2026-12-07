@@ -1,0 +1,66 @@
+<section class="p3-view-pane" aria-label="Mis materias">
+  <p3-view-header title="MATERIAS" [accent]="countLabel()">
+    <span class="p3-view-sub">{{ store.settings().semesterName }} · 20 créditos</span>
+    <button class="cta-new-event" type="button" (click)="store.openSubjectModal()">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
+      </svg>
+      Nueva materia
+    </button>
+  </p3-view-header>
+
+  <div class="subjects-grid">
+    @if (store.subjects().length === 0) {
+      <div class="agenda-empty subjects-empty">
+        Aún no tienes materias registradas. Usa "+ Nueva materia" para empezar.
+      </div>
+    } @else {
+      @for (s of store.subjects(); track s.code + '-' + $index) {
+        <article [class]="'subject-card type-' + s.type">
+          <div class="subject-top">
+            <span class="subject-code">{{ s.code }}</span>
+            <div class="subject-actions">
+              <button
+                class="micro-icon-btn"
+                type="button"
+                title="Editar materia"
+                (click)="store.openSubjectModal($index)"
+              >
+                ✎
+              </button>
+              <button
+                class="micro-icon-btn is-danger"
+                type="button"
+                title="Eliminar materia"
+                (click)="store.deleteSubject($index)"
+              >
+                ✕
+              </button>
+              <button
+                class="subject-quick-btn"
+                type="button"
+                (click)="openQuickEvent(s)"
+              >
+                + Evento
+              </button>
+            </div>
+          </div>
+          <h3 class="subject-name">{{ s.name }}</h3>
+          <div class="subject-meta">{{ s.prof }}</div>
+          <div class="subject-slots">
+            @for (slot of s.slots; track $index) {
+              <span class="subject-slot-pill">{{ slot }}</span>
+            }
+          </div>
+          <div class="subject-footer">
+            <div class="subject-next-row">
+              <span>Próximo: <span class="subject-next-tag">{{ s.next }}</span></span>
+              <span>{{ s.progress }}%</span>
+            </div>
+            <p3-progress-bar [percent]="s.progress" [accent]="s.type" [height]="5" />
+          </div>
+        </article>
+      }
+    }
+  </div>
+</section>
