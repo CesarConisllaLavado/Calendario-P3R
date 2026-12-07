@@ -1,0 +1,43 @@
+@use 'tokens' as *;
+@use 'animations';
+@use 'controls';
+
+:root {
+  --p3-sky: #{$p3-sky};
+  --p3-royal: #{$p3-royal};
+  --p3-cobalt: #{$p3-cobalt};
+  --p3-navy: #{$p3-navy};
+  --p3-navy-deep: #{$p3-navy-deep};
+  --p3-white: #{$p3-white};
+  --p3-cyan: #{$p3-cyan};
+  --p3-magenta: #{$p3-magenta};
+  --p3-crimson: #{$p3-crimson};
+  --p3-yellow: #{$p3-yellow};
+  --p3-gold: #{$p3-gold};
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-impact: "Archivo Black", sans-serif;
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  background-color: #03196e;
+  color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.is-scaled .cal-rows {
+  grid-template-rows: repeat(6, 102px) !important;
+}
