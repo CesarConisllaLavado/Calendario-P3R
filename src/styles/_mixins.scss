@@ -1,0 +1,60 @@
+@use 'tokens' as *;
+
+@mixin chamfer-br($cut: 10px) {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - #{$cut}), calc(100% - #{$cut}) 100%, 0 100%);
+}
+
+@mixin chamfer-both($cut: 8px) {
+  clip-path: polygon(
+    #{$cut} 0,
+    100% 0,
+    100% calc(100% - #{$cut}),
+    calc(100% - #{$cut}) 100%,
+    0 100%,
+    0 #{$cut}
+  );
+}
+
+@mixin slant-parallelogram($cut: 6px) {
+  clip-path: polygon(#{$cut} 0, 100% 0, calc(100% - #{$cut}) 100%, 0 100%);
+}
+
+@mixin p3-glass($bg-alpha: 0.68, $blur: 12px) {
+  background: rgba(4, 15, 58, $bg-alpha);
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+}
+
+@mixin left-accent-bar($width: 4px, $default-color: var(--p3-cyan)) {
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: $width;
+    background: $default-color;
+  }
+
+  @each $type, $color in $p3-accent-bars {
+    &.type-#{$type}::before {
+      background: $color;
+    }
+  }
+}
+
+@mixin custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(58, 244, 253, 0.35) transparent;
+}
+
+@mixin p3-section-heading($size: 15px) {
+  font-family: var(--font-display);
+  font-size: $size;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(2, 10, 44, 0.68);
+}
