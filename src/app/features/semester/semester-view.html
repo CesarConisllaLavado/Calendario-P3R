@@ -1,0 +1,78 @@
+<section class="p3-view-pane" aria-label="Semestre">
+  <p3-view-header
+    [title]="store.semesterMetrics().semesterNameUpper"
+    [accent]="'' + store.semesterMetrics().startYear"
+  >
+    <span class="p3-view-sub">{{ store.semesterMetrics().rangeLabel }}</span>
+    @if (pwa.canInstall()) {
+      <button class="cta-new-event p3-btn-outline" type="button" (click)="pwa.promptInstall()">
+        Instalar app
+      </button>
+    }
+    <button class="p3-btn-outline" type="button" (click)="store.openSettingsModal()">
+      Configurar
+    </button>
+  </p3-view-header>
+
+  <div class="sem-kpis">
+    <div class="sem-kpi is-magenta">
+      <div class="sem-kpi-label">Semana actual</div>
+      <div class="sem-kpi-val">
+        S{{ store.semesterMetrics().clampedWk }}
+        <span>/ {{ store.semesterMetrics().totalWeeks }}</span>
+      </div>
+      <div class="sem-kpi-note">{{ store.semesterMetrics().pct }}% del periodo completado</div>
+    </div>
+
+    <div class="sem-kpi">
+      <div class="sem-kpi-label">Carga académica</div>
+      <div class="sem-kpi-val">{{ subjectsCountPadded() }} <span>CURSOS</span></div>
+      <div class="sem-kpi-note">20 créditos activos</div>
+    </div>
+
+    <div class="sem-kpi is-gold">
+      <div class="sem-kpi-label">Hitos próximos</div>
+      <div class="sem-kpi-val">{{ upcomingHitosCountPadded() }} <span>CLAVE</span></div>
+      <div class="sem-kpi-note">{{ nextHitoNote() }}</div>
+    </div>
+  </div>
+
+  <div class="sem-section-label">Mapa de semanas (clic para ir al calendario)</div>
+  <div class="sem-weeks-grid">
+    @for (tile of store.semesterWeekTiles(); track tile.wk) {
+      <button
+        class="sem-week-tile"
+        type="button"
+        [class.is-done]="tile.isDone"
+        [class.is-current]="tile.isCurrent"
+        [class.has-hito]="tile.hasHito"
+        [title]="'Ir a Semana ' + tile.wk + ' (' + tile.labelDate + ')'"
+        (click)="store.jumpToDate(tile.year, tile.month, tile.day, false)"
+      >
+        <span class="sem-wk-num">S{{ tile.wk }}</span>
+        <span class="sem-wk-dates">{{ tile.labelDate }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="sem-section-label">Hitos y evaluaciones clave</div>
+  <div class="sem-milestones-grid">
+    @if (store.semesterMilestones().length === 0) {
+      <div class="agenda-empty sem-empty">Aún no hay hitos o evaluaciones registrados.</div>
+    } @else {
+      @for (h of store.semesterMilestones(); track h.y + '-' + h.m + '-' + h.d + '-' + h.name) {
+        <div
+          class="sem-hito-card"
+          [class.is-past]="h.isPast"
+          (click)="store.jumpToDate(h.y, h.m, h.d, false)"
+        >
+          <div>
+            <div class="sem-hito-title">{{ h.name }}</div>
+            <div class="sem-hito-meta">{{ h.meta }}</div>
+          </div>
+          <div class="sem-hito-count">{{ h.badge }}</div>
+        </div>
+      }
+    }
+  </div>
+</section>
