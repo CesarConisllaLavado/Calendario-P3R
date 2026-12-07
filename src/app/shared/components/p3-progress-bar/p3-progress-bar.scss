@@ -1,0 +1,24 @@
+@use 'tokens' as *;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.p3-bar-track {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.16);
+  transform: skewX(-18deg);
+  overflow: hidden;
+}
+
+.p3-bar-fill {
+  height: 100%;
+  transition: width 0.2s ease;
+
+  @each $type, $gradient in $p3-bar-gradients {
+    &.type-#{$type} {
+      background: $gradient;
+    }
+  }
+}
