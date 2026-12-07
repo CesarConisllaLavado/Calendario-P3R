@@ -1,0 +1,39 @@
+$p3-sky: #15c2fc;
+$p3-royal: #0642f4;
+$p3-cobalt: #042a9e;
+$p3-navy: #080343;
+$p3-navy-deep: #03113c;
+$p3-white: #ffffff;
+$p3-cyan: #3af4fd;
+$p3-magenta: #f844d9;
+$p3-crimson: #ef1646;
+$p3-yellow: #fef047;
+$p3-gold: #f3c64f;
+
+$p3-sat-cyan: #6cf8ff;
+$p3-sun-coral: #ff6e8a;
+$p3-ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+
+$p3-accent-bars: (
+  'cyan': #3af4fd,
+  'crimson': #ff5c7a,
+  'amber': #fef047,
+  'royal': #4e95ff,
+  'magenta': #f844d9,
+);
+
+$p3-accent-codes: (
+  'cyan': #3af4fd,
+  'crimson': #ff7c95,
+  'amber': #fef047,
+  'royal': #7bb5ff,
+  'magenta': #ff7ae8,
+);
+
+$p3-bar-gradients: (
+  'cyan': linear-gradient(90deg, #15c2fc 0%, #3af4fd 100%),
+  'crimson': linear-gradient(90deg, #ef1646 0%, #ff6b85 100%),
+  'amber': linear-gradient(90deg, #f3c64f 0%, #fef047 100%),
+  'royal': linear-gradient(90deg, #2563eb 0%, #60a5fa 100%),
+  'magenta': linear-gradient(90deg, #d926b8 0%, #ff7ae8 100%),
+);
