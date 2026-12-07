@@ -1,0 +1,145 @@
+<aside class="right-column">
+  <section class="hud-panel" aria-label="Resumen del día">
+    <div class="hud-clock-ribbon" aria-label="Hora actual">
+      <div class="hud-clock-ribbon-bg" aria-hidden="true"></div>
+      <svg
+        class="hud-clock-border-svg"
+        viewBox="0 0 294 66"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="p3ClockBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0642F4" />
+            <stop offset="55%" stop-color="#15C2FC" />
+            <stop offset="100%" stop-color="#3AF4FD" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 19 2 L 292 2 L 292 64 L 2 64 Z"
+          fill="none"
+          stroke="rgba(6, 66, 244, 0.22)"
+          stroke-width="3.2"
+          pathLength="100"
+        />
+        <path
+          class="hud-clock-border-progress"
+          d="M 19 2 L 292 2 L 292 64 L 2 64 Z"
+          fill="none"
+          stroke="url(#p3ClockBorderGrad)"
+          stroke-width="4"
+          stroke-linecap="square"
+          pathLength="100"
+          [style.strokeDashoffset]="clock.snapshot().borderOffset"
+        />
+      </svg>
+      <div class="hud-clock-time">
+        <span>{{ clock.snapshot().hoursStr }}</span>
+        <span class="hud-clock-colon">:</span>
+        <span>{{ clock.snapshot().minutesStr }}</span>
+      </div>
+    </div>
+
+    <div class="today-hero">
+      <div class="today-big-num">{{ store.activeDay() }}</div>
+      <div class="today-meta">
+        <div class="today-weekday" [class.is-long]="isLongWeekday()">
+          {{ store.activeDayWeekday() }}
+        </div>
+        <div class="today-event-summary" [class.is-free]="agendaItems().length === 0">
+          {{ eventSummary() }}
+        </div>
+      </div>
+      <div class="hud-mini-add-wrap">
+        <button class="hud-mini-add" type="button" (click)="store.openEventModal()">
+          <span class="hud-mini-add-plus">+</span>Añadir
+        </button>
+      </div>
+    </div>
+
+    <div class="agenda-section">
+      <div class="hud-section-head">
+        <h3 class="agenda-title">Tu agenda</h3>
+      </div>
+      <div class="timeline" [class.is-empty]="agendaItems().length === 0">
+        @if (agendaItems().length > 0) {
+          @for (item of agendaItems(); track $index) {
+            <div class="timeline-item" [class.is-current-hour]="isCurrentHourItem(item.time)">
+              <div class="timeline-time">{{ item.time }}</div>
+              <div>
+                <div class="timeline-title">{{ item.title }}</div>
+                <div class="timeline-sub">{{ item.sub }}</div>
+              </div>
+              <div class="timeline-actions">
+                <button
+                  class="micro-icon-btn"
+                  type="button"
+                  title="Editar evento"
+                  (click)="store.editEventItem(store.activeDateIso(), $index)"
+                >
+                  ✎
+                </button>
+                <button
+                  class="micro-icon-btn is-danger"
+                  type="button"
+                  title="Eliminar evento"
+                  (click)="store.deleteEventItem(store.activeDateIso(), $index)"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="agenda-empty-wrap">
+            <div class="agenda-empty">Sin eventos programados para este día.</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="hud-radar" aria-label="Próximos eventos del mes">
+      <div class="hud-section-head is-compact">
+        <h3 class="agenda-title">Próximos del mes</h3>
+      </div>
+      <div>
+        @if (topUpcoming().length > 0) {
+          @for (u of topUpcoming(); track u.iso) {
+            <div class="hud-radar-item">
+              <div class="hud-radar-left">
+                <span class="hud-radar-dot" [style.background]="u.dotColor"></span>
+                <span class="hud-radar-name">{{ u.name }}</span>
+              </div>
+              <span class="hud-radar-date">{{ u.shortDate }}</span>
+            </div>
+          }
+        } @else {
+          <div class="agenda-empty">Sin más eventos próximos.</div>
+        }
+      </div>
+    </div>
+
+    <div class="milestone-footer" aria-label="Próximo hito y progreso del semestre">
+      <div class="milestone-row">
+        <div class="milestone-days-num">{{ store.nextMilestoneForActiveDay().daysStr }}</div>
+        <div class="milestone-info">
+          <span class="milestone-kicker">{{ store.nextMilestoneForActiveDay().kicker }}</span>
+          <span class="milestone-name">{{ store.nextMilestoneForActiveDay().name }}</span>
+          <span class="milestone-date">{{ store.nextMilestoneForActiveDay().meta }}</span>
+        </div>
+      </div>
+
+      <div class="semester-progress">
+        <div class="semester-progress-head">
+          <span>{{ store.semesterMetrics().hudLabel }}</span>
+          <span class="semester-progress-pct">{{ store.semesterMetrics().pct }}%</span>
+        </div>
+        <p3-progress-bar
+          [percent]="store.semesterMetrics().pct"
+          accent="cyan"
+          [height]="7"
+        />
+      </div>
+    </div>
+  </section>
+</aside>
