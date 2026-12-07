@@ -1,0 +1,61 @@
+<section class="calendar-card p3-view-pane" aria-label="Calendario">
+  <p3-view-header
+    [title]="store.currentMonthName()"
+    [accent]="'' + store.currentYear()"
+    [forceLong]="store.isLongMonthName()"
+  >
+    <div class="nav-group">
+      <button
+        class="nav-btn"
+        type="button"
+        aria-label="Anterior"
+        (click)="store.navigateCalendar(-1)"
+      >
+        ‹
+      </button>
+      <button class="nav-btn" type="button" (click)="store.goToday()">Hoy</button>
+      <button
+        class="nav-btn"
+        type="button"
+        aria-label="Siguiente"
+        (click)="store.navigateCalendar(1)"
+      >
+        ›
+      </button>
+    </div>
+
+    <div class="view-toggle">
+      <button
+        class="view-btn"
+        type="button"
+        [class.active]="store.calMode() === 'mes'"
+        (click)="store.setCalMode('mes')"
+      >
+        Mes
+      </button>
+      <button
+        class="view-btn"
+        type="button"
+        [class.active]="store.calMode() === 'semana'"
+        (click)="store.setCalMode('semana')"
+      >
+        Semana
+      </button>
+    </div>
+
+    <button class="cta-new-event" type="button" (click)="store.openEventModal()">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
+      </svg>
+      Nuevo evento
+    </button>
+  </p3-view-header>
+
+  <div class="cal-grid-wrap">
+    @if (store.calMode() === 'mes') {
+      <p3-month-grid />
+    } @else {
+      <p3-week-grid />
+    }
+  </div>
+</section>
