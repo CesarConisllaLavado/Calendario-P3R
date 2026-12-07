@@ -1,0 +1,75 @@
+<p3-modal
+  [open]="store.subjectModalOpen()"
+  [title]="modalTitle()"
+  (closed)="store.closeModals()"
+>
+  <form class="p3-form" (ngSubmit)="onSubmit()">
+    <div class="p3-form-row">
+      <div class="p3-field">
+        <label class="p3-label" for="subCodeInput">Código</label>
+        <input
+          id="subCodeInput"
+          class="p3-input"
+          type="text"
+          name="code"
+          [(ngModel)]="code"
+          placeholder="Ej. FIS-210"
+          required
+        />
+      </div>
+      <div class="p3-field">
+        <label class="p3-label" for="subTypeInput">Color</label>
+        <select id="subTypeInput" class="p3-select" name="type" [(ngModel)]="type">
+          <option value="cyan">Cian</option>
+          <option value="crimson">Carmesí</option>
+          <option value="amber">Amarillo</option>
+          <option value="royal">Azul Real</option>
+          <option value="magenta">Magenta</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="p3-field">
+      <label class="p3-label" for="subNameInput">Nombre de la materia</label>
+      <input
+        id="subNameInput"
+        class="p3-input"
+        type="text"
+        name="name"
+        [(ngModel)]="name"
+        placeholder="Ej. Estadística Aplicada"
+        required
+      />
+    </div>
+
+    <div class="p3-form-row">
+      <div class="p3-field">
+        <label class="p3-label" for="subProfInput">Docente y aula</label>
+        <input
+          id="subProfInput"
+          class="p3-input"
+          type="text"
+          name="prof"
+          [(ngModel)]="prof"
+          placeholder="Ej. Prof. Vega · Aula 301"
+        />
+      </div>
+      <div class="p3-field">
+        <label class="p3-label" for="subScheduleInput">Horario</label>
+        <input
+          id="subScheduleInput"
+          class="p3-input"
+          type="text"
+          name="schedule"
+          [(ngModel)]="schedule"
+          placeholder="Ej. LUN 10:00, MIÉ 10:00"
+        />
+      </div>
+    </div>
+
+    <div class="p3-modal-actions">
+      <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">Cancelar</button>
+      <button class="cta-new-event" type="submit">Guardar materia</button>
+    </div>
+  </form>
+</p3-modal>
