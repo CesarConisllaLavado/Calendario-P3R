@@ -1,0 +1,78 @@
+<p3-modal
+  [open]="store.eventModalOpen()"
+  [title]="modalTitle()"
+  (closed)="store.closeModals()"
+>
+  <form class="p3-form" (ngSubmit)="onSubmit()">
+    <div class="p3-field">
+      <label class="p3-label" for="evTitleInput">Título</label>
+      <input
+        id="evTitleInput"
+        class="p3-input"
+        type="text"
+        name="title"
+        [(ngModel)]="title"
+        placeholder="Ej. Parcial de Álgebra"
+        required
+      />
+    </div>
+
+    <div class="p3-form-row">
+      <div class="p3-field">
+        <label class="p3-label" for="evDateInput">Fecha</label>
+        <input
+          id="evDateInput"
+          class="p3-input"
+          type="date"
+          name="date"
+          [(ngModel)]="date"
+          required
+        />
+      </div>
+      <div class="p3-field">
+        <label class="p3-label" for="evTimeInput">Hora</label>
+        <input
+          id="evTimeInput"
+          class="p3-input"
+          type="time"
+          name="time"
+          [(ngModel)]="time"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="p3-form-row">
+      <div class="p3-field">
+        <label class="p3-label" for="evSubInput">Aula / Detalle</label>
+        <input
+          id="evSubInput"
+          class="p3-input"
+          type="text"
+          name="sub"
+          [(ngModel)]="sub"
+          placeholder="Ej. Aula 204"
+        />
+      </div>
+      <div class="p3-field">
+        <label class="p3-label" for="evTypeInput">Color / Categoría</label>
+        <select id="evTypeInput" class="p3-select" name="type" [(ngModel)]="type">
+          <option value="cyan">Cian · Clase</option>
+          <option value="amber">Amarillo · Entrega</option>
+          <option value="crimson">Carmesí · Examen</option>
+          <option value="royal">Azul · Ensayo</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="p3-check-row">
+      <input type="checkbox" name="milestone" [(ngModel)]="milestone" />
+      <span>Marcar como hito clave (anillo dorado en calendario)</span>
+    </label>
+
+    <div class="p3-modal-actions">
+      <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">Cancelar</button>
+      <button class="cta-new-event" type="submit">Guardar evento</button>
+    </div>
+  </form>
+</p3-modal>
