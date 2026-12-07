@@ -1,0 +1,7 @@
+dist/
+out-tsc/
+node_modules/
+.angular/
+.vercel
+.DS_Store
+Thumbs.db
