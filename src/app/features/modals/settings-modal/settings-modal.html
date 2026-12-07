@@ -1,0 +1,124 @@
+<p3-modal
+  [open]="store.settingsModalOpen()"
+  title="Configurar App"
+  (closed)="store.closeModals()"
+>
+  <form class="p3-form" (ngSubmit)="onSubmit()">
+    <div class="p3-field">
+      <label class="p3-label" for="setSemName">Nombre del periodo</label>
+      <input
+        id="setSemName"
+        class="p3-input"
+        type="text"
+        name="semesterName"
+        [(ngModel)]="semesterName"
+        placeholder="Ej. Semestre 02"
+        required
+      />
+    </div>
+
+    <div class="p3-form-row">
+      <div class="p3-field">
+        <label class="p3-label" for="setSemStart">Inicio (Lunes S1)</label>
+        <input
+          id="setSemStart"
+          class="p3-input"
+          type="date"
+          name="semesterStart"
+          [(ngModel)]="semesterStart"
+          required
+        />
+      </div>
+      <div class="p3-field">
+        <label class="p3-label" for="setTotalWeeks">Duración (semanas)</label>
+        <input
+          id="setTotalWeeks"
+          class="p3-input"
+          type="number"
+          name="totalWeeks"
+          [(ngModel)]="totalWeeks"
+          min="8"
+          max="26"
+          required
+        />
+      </div>
+    </div>
+
+    <label class="p3-check-row">
+      <input type="checkbox" name="useRealToday" [(ngModel)]="useRealToday" />
+      <span>Usar la fecha real de hoy de mi equipo</span>
+    </label>
+
+    <div class="p3-modal-divider"></div>
+
+    <div
+      class="p3-sync-status"
+      [class.is-offline]="cloudSync.status().mode === 'offline'"
+      [class.is-error]="cloudSync.status().mode === 'error'"
+    >
+      <span>
+        <span class="p3-sync-dot"></span>
+        <span>{{ cloudSync.status().text }}</span>
+      </span>
+      <button class="p3-btn-ghost sync-now-btn" type="button" (click)="onSyncNow()">
+        Sincronizar
+      </button>
+    </div>
+
+    <div class="p3-form-row">
+      <div class="p3-field">
+        <label class="p3-label" for="setApiUrl">URL API (vacío = actual)</label>
+        <input
+          id="setApiUrl"
+          class="p3-input"
+          type="text"
+          name="apiUrl"
+          [(ngModel)]="apiUrl"
+          placeholder="Ej. https://mi-backend.vercel.app"
+        />
+      </div>
+      <div class="p3-field">
+        <label class="p3-label" for="setApiToken">Token privado</label>
+        <input
+          id="setApiToken"
+          class="p3-input"
+          type="password"
+          name="apiToken"
+          [(ngModel)]="apiToken"
+          placeholder="Opcional (API_TOKEN)"
+        />
+      </div>
+    </div>
+
+    <div class="p3-modal-divider"></div>
+
+    <div class="p3-utility-row">
+      <button
+        class="p3-btn-outline utility-ics-btn"
+        type="button"
+        (click)="store.exportCalendarICS()"
+      >
+        Exportar .ics
+      </button>
+      <button
+        class="p3-btn-danger-ghost"
+        type="button"
+        (click)="store.clearDemoData()"
+      >
+        Empezar limpio
+      </button>
+      <button
+        class="p3-btn-ghost utility-restore-btn"
+        type="button"
+        (click)="store.restoreDemoData()"
+      >
+        Restaurar ejemplo
+      </button>
+    </div>
+
+    <div class="p3-modal-actions">
+      <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">Cancelar</button>
+      <button class="cta-new-event" type="submit">Guardar cambios</button>
+    </div>
+  </form>
+</p3-modal>
