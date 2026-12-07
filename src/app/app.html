@@ -1,0 +1,34 @@
+<div #appViewport class="app-viewport">
+  <div class="bg-stage" aria-hidden="true">
+    <img class="bg-rooftop-photo" src="assets/rooftop-bg.jpg" alt="" />
+    <div class="bg-scrim"></div>
+    <div class="bg-watermark">{{ store.watermarkText() }}</div>
+  </div>
+
+  <p3-sidebar />
+
+  <main class="workspace-main">
+    <div class="views-stage">
+      @switch (store.currentView()) {
+        @case ('calendario') {
+          <p3-calendar-view />
+        }
+        @case ('materias') {
+          <p3-subjects-view />
+        }
+        @case ('pendientes') {
+          <p3-tasks-view />
+        }
+        @case ('semestre') {
+          <p3-semester-view />
+        }
+      }
+    </div>
+
+    <p3-hud-panel />
+  </main>
+</div>
+
+<p3-event-modal />
+<p3-subject-modal />
+<p3-settings-modal />
