@@ -1,0 +1,63 @@
+<div class="cal-month-view">
+  <div class="cal-weekdays">
+    <div class="weekday-label sem-col">SEM.</div>
+    <div class="weekday-label">LUN</div>
+    <div class="weekday-label">MAR</div>
+    <div class="weekday-label">MIÉ</div>
+    <div class="weekday-label">JUE</div>
+    <div class="weekday-label">VIE</div>
+    <div class="weekday-label sat">SÁB</div>
+    <div class="weekday-label sun">DOM</div>
+  </div>
+
+  <div
+    #calendarRows
+    class="cal-rows"
+    (mouseleave)="store.setHoveredDay(null)"
+  >
+    <div #calTriCursor class="cal-tri-cursor" aria-hidden="true"></div>
+
+    @for (week of store.monthWeeks(); track $index) {
+      <div
+        class="cal-row"
+        [class.active-week]="week.active"
+        [class.is-outside-week]="week.allOutside"
+      >
+        <div class="sem-cell">{{ week.label }}</div>
+
+        @for (item of week.days; track $index) {
+          <div
+            class="day-cell"
+            [attr.data-day]="item.out ? null : item.d"
+            [class.is-outside]="item.out"
+            [class.is-sat]="item.isSat"
+            [class.is-sun]="item.isSun"
+            [class.is-milestone]="!!item.event?.milestone"
+            [class.is-today]="item.isToday"
+            [class.is-selected]="!item.out && item.d === store.selectedDay()"
+            [class.is-tri-active]="!item.out && item.d === store.activeDay()"
+            (mouseenter)="!item.out && store.setHoveredDay(item.d)"
+            (click)="!item.out && store.selectDay(item.d)"
+          >
+            <div class="day-top">
+              @if (item.isToday) {
+                <div class="today-marker">
+                  <span class="today-label">HOY</span>
+                  <span class="day-num">{{ item.d }}</span>
+                </div>
+              } @else {
+                <span class="day-num">{{ item.d }}</span>
+              }
+            </div>
+
+            @if (item.event; as ev) {
+              <div [class]="'event-chip type-' + ev.type" [title]="ev.chip">
+                <span class="event-chip-text">{{ ev.chip }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

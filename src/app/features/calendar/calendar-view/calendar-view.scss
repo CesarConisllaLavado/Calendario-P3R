@@ -1,0 +1,57 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.calendar-card {
+  position: relative;
+  background: transparent;
+}
+
+.nav-group,
+.view-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(4, 14, 62, 0.62);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.nav-btn,
+.view-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.nav-btn + .nav-btn {
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.nav-btn:hover {
+  background: rgba(58, 244, 253, 0.18);
+}
+
+.view-btn {
+  padding: 7px 15px;
+
+  &.active {
+    background: var(--p3-cyan);
+    color: var(--p3-navy);
+  }
+}
+
+.cal-grid-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
