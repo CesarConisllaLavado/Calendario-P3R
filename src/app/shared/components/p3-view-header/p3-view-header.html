@@ -1,0 +1,9 @@
+<div class="p3-view-header">
+  <div class="cal-title-lockup">
+    <h2 class="cal-month" [class.is-long]="isLong()">{{ title() }}</h2>
+    <span class="cal-year">{{ accent() }}</span>
+  </div>
+  <div class="cal-controls">
+    <ng-content />
+  </div>
+</div>

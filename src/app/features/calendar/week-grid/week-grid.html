@@ -1,0 +1,57 @@
+<div class="cal-week-view">
+  <div class="week-head-grid">
+    <div class="week-sem-badge">{{ weekData().semLabel }}</div>
+    @for (col of weekData().columns; track col.day + '-' + col.month) {
+      <div
+        class="week-day-col-head"
+        [class.is-sat]="col.isSat"
+        [class.is-sun]="col.isSun"
+        [class.is-today]="col.isToday"
+        [class.is-selected]="col.isSelected"
+        (click)="store.jumpToDate(col.year, col.month, col.day, true)"
+      >
+        <span class="week-day-abbr">{{ col.abbr }}</span>
+        <span class="week-day-num">{{ col.day }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="week-grid-scroll">
+    <div class="week-grid-body">
+      <div class="week-hours-col">
+        @for (hr of hourLabels; track hr) {
+          <div class="week-hour-label">{{ hr }}</div>
+        }
+      </div>
+
+      @for (col of weekData().columns; track col.day + '-' + col.month) {
+        <div
+          class="week-day-lane"
+          [class.is-today-lane]="col.isToday"
+          (click)="store.jumpToDate(col.year, col.month, col.day, true)"
+        >
+          @for (blk of col.blocks; track $index) {
+            <div
+              [class]="'week-event-block type-' + blk.type"
+              [class.is-current-hour]="blk.isCurrentHour"
+              [style.top.px]="blk.topPx"
+              (click)="onBlockClick($event, col)"
+            >
+              <div class="week-ev-time">{{ blk.time }}</div>
+              <div class="week-ev-title">{{ blk.title }}</div>
+              <div class="week-ev-sub">{{ blk.sub }}</div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (nowLine().visible) {
+        <div
+          class="week-now-line"
+          [style.top.px]="nowLine().topPx"
+          title="Hora actual"
+        ></div>
+      }
+    </div>
+  </div>
+</div>

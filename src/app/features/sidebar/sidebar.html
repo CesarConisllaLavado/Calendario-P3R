@@ -1,0 +1,60 @@
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="brand-slot">
+      <div class="brand-lockup" aria-label="P3 Calendar">
+        <img
+          src="assets/p3-calendar-logo-humano.svg"
+          alt="P3 CALENDAR"
+          class="brand-logo-img"
+        />
+      </div>
+    </div>
+
+    <nav
+      class="nav-list"
+      aria-label="Navegación principal"
+      (mouseleave)="hoveredNav.set(null)"
+    >
+      <div
+        class="nav-highlight-red"
+        aria-hidden="true"
+        [style.transform]="redBarTransform()"
+      ></div>
+      <div
+        class="nav-highlight-white"
+        aria-hidden="true"
+        [style.transform]="whiteBarTransform()"
+      ></div>
+      @for (item of navItems; track item.id) {
+        <button
+          class="nav-item"
+          type="button"
+          [class.active]="store.currentView() === item.id"
+          [class.is-focused]="focusedNav() === item.id"
+          (mouseenter)="hoveredNav.set(item.id)"
+          (focus)="hoveredNav.set(item.id)"
+          (click)="store.switchView(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+  </div>
+
+  <div
+    class="sidebar-footer"
+    role="button"
+    tabindex="0"
+    (click)="store.switchView('semestre')"
+    (keydown)="onFooterKeydown($event)"
+  >
+    <div class="avatar-badge">JV</div>
+    <div class="footer-divider"></div>
+    <div class="footer-label">
+      <span>Mi semestre</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M9 6L15 12L9 18" />
+      </svg>
+    </div>
+  </div>
+</aside>
