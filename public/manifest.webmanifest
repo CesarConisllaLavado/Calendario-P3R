@@ -1,0 +1,25 @@
+{
+  "name": "P3 Calendar — Persona 3 Reload",
+  "short_name": "P3 Calendar",
+  "description": "Calendario académico con estética Persona 3 Reload, materias, pendientes y progreso de semestre.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#03196e",
+  "theme_color": "#0642f4",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
