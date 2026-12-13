@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../core/services/auth.service';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { CloudSyncService } from '../../../core/services/cloud-sync.service';
 import { P3ModalComponent } from '../../../shared/components/p3-modal/p3-modal';
@@ -15,13 +16,13 @@ import { P3ModalComponent } from '../../../shared/components/p3-modal/p3-modal';
 export class SettingsModalComponent {
   readonly store = inject(CalendarStoreService);
   readonly cloudSync = inject(CloudSyncService);
+  readonly auth = inject(AuthService);
 
   semesterName = '';
   semesterStart = '';
   totalWeeks = 18;
   useRealToday = false;
   apiUrl = '';
-  apiToken = '';
 
   constructor() {
     effect(() => {
@@ -33,13 +34,12 @@ export class SettingsModalComponent {
         this.totalWeeks = this.store.totalWeeks();
         this.useRealToday = Boolean(s.useRealToday);
         this.apiUrl = cfg.apiUrl;
-        this.apiToken = cfg.apiToken;
       }
     });
   }
 
   onSyncNow(): void {
-    void this.store.syncNowManual(this.apiUrl, this.apiToken);
+    void this.store.syncNowManual(this.apiUrl);
   }
 
   onSubmit(): void {
@@ -49,7 +49,6 @@ export class SettingsModalComponent {
       totalWeeks: this.totalWeeks,
       useRealToday: this.useRealToday,
       apiUrl: this.apiUrl,
-      apiToken: this.apiToken,
     });
   }
 }

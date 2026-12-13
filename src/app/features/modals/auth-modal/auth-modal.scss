@@ -1,0 +1,52 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.auth-intro {
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(214, 238, 255, 0.86);
+  margin-bottom: 14px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 14px;
+  background: rgba(4, 14, 62, 0.65);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+}
+
+.auth-tab-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.84);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+
+  &.is-active {
+    background: var(--p3-cyan);
+    color: var(--p3-navy);
+  }
+}
+
+.auth-error {
+  margin-bottom: 12px;
+  padding: 8px 11px;
+  background: rgba(239, 22, 70, 0.18);
+  border-left: 3px solid var(--p3-crimson);
+  color: #ffb3c2;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.auth-actions {
+  justify-content: space-between;
+  align-items: center;
+}

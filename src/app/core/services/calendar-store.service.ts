@@ -14,6 +14,7 @@ import {
   AcademicTask,
   AccentType,
   AppSettings,
+  AuthModalTab,
   CalendarMode,
   CalendarStatePayload,
   EditingEventRef,
@@ -37,11 +38,13 @@ import {
   getWeekdayIndex,
   parseSemesterStart,
 } from '../utils/date.utils';
+import { AuthService } from './auth.service';
 import { CloudSyncService } from './cloud-sync.service';
 
 @Injectable({ providedIn: 'root' })
 export class CalendarStoreService {
   private readonly cloudSync = inject(CloudSyncService);
+  private readonly auth = inject(AuthService);
 
   readonly settings = signal<AppSettings>(this.loadSettings());
   readonly events = signal<EventsMap>(this.loadEvents());
@@ -85,6 +88,8 @@ export class CalendarStoreService {
   readonly editingSubjectIdx = signal<number | null>(null);
 
   readonly settingsModalOpen = signal<boolean>(false);
+  readonly authModalOpen = signal<boolean>(false);
+  readonly authModalTab = signal<AuthModalTab>('login');
 
   readonly activeDay = computed(() => this.hoveredDay() ?? this.selectedDay());
 
@@ -264,7 +269,9 @@ export class CalendarStoreService {
   });
 
   constructor() {
-    void this.initCloudSync();
+    if (this.auth.isAuthenticated()) {
+      void this.initCloudSync();
+    }
   }
 
   private loadSettings(): AppSettings {
@@ -364,10 +371,39 @@ export class CalendarStoreService {
     }
   }
 
-  async syncNowManual(apiUrl: string, apiToken: string): Promise<void> {
-    this.cloudSync.updateConfig(apiUrl, apiToken);
+  async syncNowManual(apiUrl: string): Promise<void> {
+    this.cloudSync.updateConfig(apiUrl);
+    if (!this.auth.isAuthenticated()) {
+      this.cloudSync.setStatus('offline', 'Modo invitado · Inicia sesión para sincronizar');
+      return;
+    }
     this.cloudSync.setStatus('offline', 'Sincronizando...');
     await this.initCloudSync();
+  }
+
+  openAuthModal(tab: AuthModalTab = 'login'): void {
+    this.closeModals();
+    this.authModalTab.set(tab);
+    this.authModalOpen.set(true);
+  }
+
+  async completeAuthSync(): Promise<void> {
+    this.closeModals();
+    this.cloudSync.setStatus('offline', 'Sincronizando tu calendario...');
+    await this.initCloudSync();
+    this.goToday();
+  }
+
+  logoutAccount(): void {
+    this.auth.clearSession();
+    this.events.set(deepClone(DEFAULT_EVENTS));
+    this.subjects.set(deepClone(DEFAULT_SUBJECTS));
+    this.tasks.set(deepClone(DEFAULT_TASKS));
+    this.settings.set({ ...DEFAULT_SETTINGS });
+    this.persistLocalOnly();
+    this.cloudSync.setStatus('offline', 'Modo invitado · Solo guardado local');
+    this.closeModals();
+    this.goToday();
   }
 
   switchView(view: NavView): void {
@@ -631,7 +667,6 @@ export class CalendarStoreService {
     totalWeeks: number;
     useRealToday: boolean;
     apiUrl: string;
-    apiToken: string;
   }): void {
     this.settings.set({
       semesterName: form.semesterName.trim() || 'Semestre 02',
@@ -639,7 +674,7 @@ export class CalendarStoreService {
       totalWeeks: Math.max(8, Math.min(26, Number(form.totalWeeks) || 18)),
       useRealToday: Boolean(form.useRealToday),
     });
-    this.cloudSync.updateConfig(form.apiUrl, form.apiToken);
+    this.cloudSync.updateConfig(form.apiUrl);
     this.persistAll();
     this.closeModals();
     this.goToday();
@@ -685,6 +720,7 @@ export class CalendarStoreService {
     this.eventModalOpen.set(false);
     this.subjectModalOpen.set(false);
     this.settingsModalOpen.set(false);
+    this.authModalOpen.set(false);
     this.editingEventRef.set(null);
     this.editingSubjectIdx.set(null);
   }

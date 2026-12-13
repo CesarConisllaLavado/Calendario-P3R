@@ -71,12 +71,16 @@ export const ACCENT_COLOR_MAP: Record<string, string> = {
   magenta: '#f844d9',
 };
 
+export const DEFAULT_API_URL = '';
+
 export const STORAGE_KEYS = {
   events: 'p3cal_events_v1',
   subjects: 'p3cal_subjects_v1',
   tasks: 'p3cal_tasks_v1',
   settings: 'p3cal_settings_v1',
   sync: 'p3cal_sync_v1',
+  auth: 'p3cal_auth_v1',
+  nudgeDismissed: 'p3cal_guest_nudge_v1',
 } as const;
 
 export const DEFAULT_SETTINGS: AppSettings = {
