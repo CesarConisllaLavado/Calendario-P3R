@@ -38,6 +38,7 @@
             [class.is-tri-active]="!item.out && item.d === store.activeDay()"
             (mouseenter)="!item.out && store.setHoveredDay(item.d)"
             (click)="!item.out && store.selectDay(item.d)"
+            (dblclick)="!item.out && onDayDoubleClick(item.d)"
           >
             <div class="day-top">
               @if (item.isToday) {

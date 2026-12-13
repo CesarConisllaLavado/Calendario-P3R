@@ -115,4 +115,11 @@ export class WeekGridComponent {
     event.stopPropagation();
     this.store.jumpToDate(col.year, col.month, col.day, true);
   }
+
+  onDayDoubleClick(col: WeekDayColumn): void {
+    this.store.jumpToDate(col.year, col.month, col.day, true);
+    this.store.openEventModal({
+      date: dateKey(col.year, col.month, col.day),
+    });
+  }
 }
