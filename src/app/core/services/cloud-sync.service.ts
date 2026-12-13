@@ -27,12 +27,12 @@ export class CloudSyncService {
       const raw = localStorage.getItem(STORAGE_KEYS.sync);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<SyncConfig>;
-        return { apiUrl: typeof parsed.apiUrl === 'string' ? parsed.apiUrl : DEFAULT_API_URL };
+        return { apiUrl: typeof parsed.apiUrl === 'string' ? parsed.apiUrl : '' };
       }
     } catch {
-      return { apiUrl: DEFAULT_API_URL };
+      return { apiUrl: '' };
     }
-    return { apiUrl: DEFAULT_API_URL };
+    return { apiUrl: '' };
   }
 
   updateConfig(apiUrl: string): void {
@@ -51,8 +51,14 @@ export class CloudSyncService {
 
   getApiBase(): string {
     const configured = this.config().apiUrl.trim();
-    const base = configured || DEFAULT_API_URL;
-    return base.replace(/\/+$/, '');
+    if (configured) {
+      return configured.replace(/\/+$/, '');
+    }
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return '';
+    }
+    return DEFAULT_API_URL.replace(/\/+$/, '');
   }
 
   private getApiHeaders(): Record<string, string> {

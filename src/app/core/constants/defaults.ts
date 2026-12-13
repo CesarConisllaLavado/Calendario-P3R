@@ -71,7 +71,7 @@ export const ACCENT_COLOR_MAP: Record<string, string> = {
   magenta: '#f844d9',
 };
 
-export const DEFAULT_API_URL = '';
+export const DEFAULT_API_URL = 'https://p3-r-calendario-backend.vercel.app';
 
 export const STORAGE_KEYS = {
   events: 'p3cal_events_v1',
