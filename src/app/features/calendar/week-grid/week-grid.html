@@ -9,6 +9,7 @@
         [class.is-today]="col.isToday"
         [class.is-selected]="col.isSelected"
         (click)="store.jumpToDate(col.year, col.month, col.day, true)"
+        (dblclick)="onDayDoubleClick(col)"
       >
         <span class="week-day-abbr">{{ col.abbr }}</span>
         <span class="week-day-num">{{ col.day }}</span>
@@ -29,6 +30,7 @@
           class="week-day-lane"
           [class.is-today-lane]="col.isToday"
           (click)="store.jumpToDate(col.year, col.month, col.day, true)"
+          (dblclick)="onDayDoubleClick(col)"
         >
           @for (blk of col.blocks; track $index) {
             <div

@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
+import { dateKey } from '../../../core/utils/date.utils';
 
 @Component({
   selector: 'p3-month-grid',
@@ -44,6 +45,13 @@ export class MonthGridComponent implements AfterViewInit {
   @HostListener('window:resize')
   onResize(): void {
     requestAnimationFrame(() => this.positionTriangleOnDay(this.store.activeDay(), true));
+  }
+
+  onDayDoubleClick(day: number): void {
+    this.store.selectDay(day);
+    this.store.openEventModal({
+      date: dateKey(this.store.currentYear(), this.store.currentMonth(), day),
+    });
   }
 
   private positionTriangleOnDay(dayNum: number, instant = false): void {

@@ -43,6 +43,7 @@
   cursor: pointer;
   padding: 4px 2px;
   position: relative;
+  user-select: none;
   transition: transform 0.14s ease;
 
   &:hover {
@@ -136,6 +137,7 @@
     transparent 50px
   );
   cursor: pointer;
+  user-select: none;
 
   &.is-today-lane {
     background-color: rgba(58, 244, 253, 0.06);

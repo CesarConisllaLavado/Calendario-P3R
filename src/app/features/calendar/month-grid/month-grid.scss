@@ -143,6 +143,7 @@
   gap: 5px;
   cursor: pointer;
   overflow: visible;
+  user-select: none;
 
   &.is-outside .day-num {
     color: rgba(255, 255, 255, 0.34);
