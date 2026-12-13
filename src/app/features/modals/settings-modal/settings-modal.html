@@ -51,6 +51,22 @@
 
     <div class="p3-modal-divider"></div>
 
+    @if (auth.user(); as currentUser) {
+      <div class="account-box">
+        <div class="account-meta">
+          <div class="account-name">{{ currentUser.name }}</div>
+          <div class="account-email">{{ currentUser.email }}</div>
+        </div>
+        <button
+          class="p3-btn-danger-ghost account-logout-btn"
+          type="button"
+          (click)="store.logoutAccount()"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    }
+
     <div
       class="p3-sync-status"
       [class.is-offline]="cloudSync.status().mode === 'offline'"
@@ -60,34 +76,31 @@
         <span class="p3-sync-dot"></span>
         <span>{{ cloudSync.status().text }}</span>
       </span>
-      <button class="p3-btn-ghost sync-now-btn" type="button" (click)="onSyncNow()">
-        Sincronizar
-      </button>
+      @if (auth.isAuthenticated()) {
+        <button class="p3-btn-ghost sync-now-btn" type="button" (click)="onSyncNow()">
+          Sincronizar
+        </button>
+      } @else {
+        <button
+          class="cta-new-event sync-login-btn"
+          type="button"
+          (click)="store.openAuthModal('login')"
+        >
+          Iniciar sesión
+        </button>
+      }
     </div>
 
-    <div class="p3-form-row">
-      <div class="p3-field">
-        <label class="p3-label" for="setApiUrl">URL API (vacío = actual)</label>
-        <input
-          id="setApiUrl"
-          class="p3-input"
-          type="text"
-          name="apiUrl"
-          [(ngModel)]="apiUrl"
-          placeholder="Ej. https://mi-backend.vercel.app"
-        />
-      </div>
-      <div class="p3-field">
-        <label class="p3-label" for="setApiToken">Token privado</label>
-        <input
-          id="setApiToken"
-          class="p3-input"
-          type="password"
-          name="apiToken"
-          [(ngModel)]="apiToken"
-          placeholder="Opcional (API_TOKEN)"
-        />
-      </div>
+    <div class="p3-field">
+      <label class="p3-label" for="setApiUrl">URL API (vacío = automático)</label>
+      <input
+        id="setApiUrl"
+        class="p3-input"
+        type="text"
+        name="apiUrl"
+        [(ngModel)]="apiUrl"
+        placeholder="Ej. https://mi-backend.vercel.app"
+      />
     </div>
 
     <div class="p3-modal-divider"></div>

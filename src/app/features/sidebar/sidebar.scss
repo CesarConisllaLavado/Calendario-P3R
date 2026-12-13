@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'mixins' as *;
 
 :host {
   grid-area: sidebar;
@@ -19,6 +20,12 @@
   display: flex;
   flex-direction: column;
   gap: 34px;
+}
+
+.sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .brand-slot {
@@ -106,8 +113,81 @@
   }
 }
 
+.guest-nudge {
+  margin: 0 10px 0 18px;
+  padding: 10px 11px 11px 12px;
+  @include p3-glass(0.76, 12px);
+  border-left: 3.5px solid var(--p3-cyan);
+  @include chamfer-br(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 10px 24px rgba(2, 8, 38, 0.38);
+}
+
+.guest-nudge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.guest-nudge-kicker {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--p3-gold);
+}
+
+.guest-nudge-close {
+  border: none;
+  background: transparent;
+  color: rgba(206, 232, 255, 0.65);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 1px 3px;
+  line-height: 1;
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+.guest-nudge-text {
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: rgba(232, 244, 255, 0.92);
+}
+
+.guest-nudge-cta {
+  width: 100%;
+  height: 28px;
+  border: none;
+  background: var(--p3-cyan);
+  color: var(--p3-navy);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  @include slant-parallelogram(6px);
+  transition: background 0.14s ease, transform 0.14s ease;
+
+  &:hover {
+    background: #82fdff;
+    transform: translateY(-1px);
+  }
+}
+
 .sidebar-footer {
-  padding: 0 14px 0 22px;
+  padding: 0 10px 0 18px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -129,6 +209,7 @@
 .avatar-badge {
   width: 38px;
   height: 38px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: rgba(5, 18, 76, 0.65);
   border: 1.5px solid rgba(58, 244, 253, 0.65);
@@ -140,16 +221,28 @@
   font-size: 16px;
   color: #ffffff;
   letter-spacing: 0.04em;
+
+  &.is-auth {
+    border-color: var(--p3-cyan);
+    box-shadow: 0 0 12px rgba(58, 244, 253, 0.45);
+  }
 }
 
 .footer-divider {
   width: 1px;
   height: 24px;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.28);
 }
 
 .footer-label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.footer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

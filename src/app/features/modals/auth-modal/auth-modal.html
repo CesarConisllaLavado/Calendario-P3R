@@ -1,0 +1,94 @@
+<p3-modal
+  [open]="store.authModalOpen()"
+  [title]="modalTitle()"
+  (closed)="store.closeModals()"
+>
+  <div class="auth-intro">
+    Guarda tu calendario, materias y pendientes en la nube para sincronizarlos en cualquier dispositivo.
+  </div>
+
+  <div class="auth-tabs" role="tablist">
+    <button
+      class="auth-tab-btn"
+      type="button"
+      role="tab"
+      [class.is-active]="tab() === 'login'"
+      (click)="switchTab('login')"
+    >
+      Iniciar sesión
+    </button>
+    <button
+      class="auth-tab-btn"
+      type="button"
+      role="tab"
+      [class.is-active]="tab() === 'register'"
+      (click)="switchTab('register')"
+    >
+      Crear cuenta
+    </button>
+  </div>
+
+  @if (errorMsg()) {
+    <div class="auth-error" role="alert">{{ errorMsg() }}</div>
+  }
+
+  <form class="p3-form" (ngSubmit)="onSubmit()">
+    @if (tab() === 'register') {
+      <div class="p3-field">
+        <label class="p3-label" for="authNameInput">Nombre</label>
+        <input
+          id="authNameInput"
+          class="p3-input"
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Ej. César Conislla"
+          required
+          minlength="2"
+        />
+      </div>
+    }
+
+    <div class="p3-field">
+      <label class="p3-label" for="authEmailInput">Correo electrónico</label>
+      <input
+        id="authEmailInput"
+        class="p3-input"
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        placeholder="tu@correo.com"
+        required
+      />
+    </div>
+
+    <div class="p3-field">
+      <label class="p3-label" for="authPassInput">Contraseña</label>
+      <input
+        id="authPassInput"
+        class="p3-input"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        placeholder="Mínimo 6 caracteres"
+        required
+        minlength="6"
+      />
+    </div>
+
+    <div class="p3-modal-actions auth-actions">
+      <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">
+        Seguir como invitado
+      </button>
+      <button class="cta-new-event" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          Conectando...
+        } @else if (tab() === 'register') {
+          Crear cuenta
+        } @else {
+          Entrar
+        }
+      </button>
+    </div>
+  </form>
+</p3-modal>

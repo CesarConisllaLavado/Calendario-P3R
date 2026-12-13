@@ -1,5 +1,5 @@
-import { Injectable, signal } from '@angular/core';
-import { STORAGE_KEYS } from '../constants/defaults';
+import { Injectable, inject, signal } from '@angular/core';
+import { DEFAULT_API_URL, STORAGE_KEYS } from '../constants/defaults';
 import {
   CalendarStatePayload,
   RemoteStateResponse,
@@ -7,34 +7,36 @@ import {
   SyncMode,
   SyncStatus,
 } from '../models/calendar.models';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class CloudSyncService {
+  private readonly auth = inject(AuthService);
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly config = signal<SyncConfig>(this.loadConfig());
   readonly status = signal<SyncStatus>({
     mode: 'offline',
-    text: 'Verificando servidor...',
+    text: this.auth.isAuthenticated()
+      ? 'Verificando servidor...'
+      : 'Modo invitado · Solo guardado local',
   });
 
   private loadConfig(): SyncConfig {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.sync);
       if (raw) {
-        return Object.assign({ apiUrl: '', apiToken: '' }, JSON.parse(raw) as Partial<SyncConfig>);
+        const parsed = JSON.parse(raw) as Partial<SyncConfig>;
+        return { apiUrl: typeof parsed.apiUrl === 'string' ? parsed.apiUrl : '' };
       }
     } catch {
-      return { apiUrl: '', apiToken: '' };
+      return { apiUrl: '' };
     }
-    return { apiUrl: '', apiToken: '' };
+    return { apiUrl: '' };
   }
 
-  updateConfig(apiUrl: string, apiToken: string): void {
-    const next: SyncConfig = {
-      apiUrl: apiUrl.trim(),
-      apiToken: apiToken.trim(),
-    };
+  updateConfig(apiUrl: string): void {
+    const next: SyncConfig = { apiUrl: apiUrl.trim() };
     this.config.set(next);
     try {
       localStorage.setItem(STORAGE_KEYS.sync, JSON.stringify(next));
@@ -47,20 +49,32 @@ export class CloudSyncService {
     this.status.set({ mode, text });
   }
 
-  private getApiBase(): string {
-    return this.config().apiUrl.trim().replace(/\/+$/, '');
+  getApiBase(): string {
+    const configured = this.config().apiUrl.trim();
+    if (configured) {
+      return configured.replace(/\/+$/, '');
+    }
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return '';
+    }
+    return DEFAULT_API_URL.replace(/\/+$/, '');
   }
 
   private getApiHeaders(): Record<string, string> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    const token = this.config().apiToken.trim();
+    const token = this.auth.token();
     if (token) {
-      headers['X-API-Token'] = token;
+      headers['Authorization'] = `Bearer ${token}`;
     }
     return headers;
   }
 
   schedulePush(getPayload: () => CalendarStatePayload): void {
+    if (!this.auth.isAuthenticated()) {
+      this.setStatus('offline', 'Modo invitado · Solo guardado local');
+      return;
+    }
     if (this.pushTimer !== null) {
       clearTimeout(this.pushTimer);
     }
@@ -70,6 +84,10 @@ export class CloudSyncService {
   }
 
   async pushState(payload: CalendarStatePayload): Promise<boolean> {
+    if (!this.auth.isAuthenticated()) {
+      this.setStatus('offline', 'Modo invitado · Solo guardado local');
+      return false;
+    }
     try {
       const res = await fetch(`${this.getApiBase()}/api/state`, {
         method: 'PUT',
@@ -77,7 +95,8 @@ export class CloudSyncService {
         body: JSON.stringify(payload),
       });
       if (res.status === 401) {
-        this.setStatus('error', 'Token requerido (Configura API_TOKEN)');
+        this.auth.clearSession();
+        this.setStatus('error', 'Sesión expirada · Inicia sesión');
         return false;
       }
       if (!res.ok) return false;
@@ -87,19 +106,24 @@ export class CloudSyncService {
       this.setStatus('ok', `Sincronizado · ${storageLabel}`);
       return true;
     } catch {
-      this.setStatus('offline', 'Modo offline (guardado local)');
+      this.setStatus('offline', 'Sin conexión (guardado local)');
       return false;
     }
   }
 
   async pullState(): Promise<RemoteStateResponse | null> {
+    if (!this.auth.isAuthenticated()) {
+      this.setStatus('offline', 'Modo invitado · Solo guardado local');
+      return null;
+    }
     try {
       const res = await fetch(`${this.getApiBase()}/api/state`, {
         method: 'GET',
         headers: this.getApiHeaders(),
       });
       if (res.status === 401) {
-        this.setStatus('error', 'Token requerido (Configura API_TOKEN)');
+        this.auth.clearSession();
+        this.setStatus('error', 'Sesión expirada · Inicia sesión');
         return null;
       }
       if (!res.ok) {
@@ -114,7 +138,7 @@ export class CloudSyncService {
       }
       return data;
     } catch {
-      this.setStatus('offline', 'Modo offline (guardado local)');
+      this.setStatus('offline', 'Sin conexión (guardado local)');
       return null;
     }
   }

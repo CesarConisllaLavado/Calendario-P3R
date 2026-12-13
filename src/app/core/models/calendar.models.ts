@@ -5,6 +5,25 @@ export type CalendarMode = 'mes' | 'semana';
 export type TaskFilter = 'all' | 'exam' | 'delivery' | 'done';
 export type TaskKind = 'exam' | 'delivery';
 export type SyncMode = 'ok' | 'offline' | 'error';
+export type AuthModalTab = 'login' | 'register';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface AuthSession {
+  token: string;
+  user: AuthUser;
+}
+
+export interface AuthResponse {
+  ok?: boolean;
+  token?: string;
+  user?: AuthUser;
+  error?: string;
+}
 
 export interface AgendaItem {
   time: string;
@@ -54,7 +73,6 @@ export interface AppSettings {
 
 export interface SyncConfig {
   apiUrl: string;
-  apiToken: string;
 }
 
 export interface SyncStatus {

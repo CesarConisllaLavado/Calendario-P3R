@@ -11,6 +11,7 @@ import { CalendarStoreService } from './core/services/calendar-store.service';
 import { PwaService } from './core/services/pwa.service';
 import { CalendarViewComponent } from './features/calendar/calendar-view/calendar-view';
 import { HudPanelComponent } from './features/hud-panel/hud-panel';
+import { AuthModalComponent } from './features/modals/auth-modal/auth-modal';
 import { EventModalComponent } from './features/modals/event-modal/event-modal';
 import { SettingsModalComponent } from './features/modals/settings-modal/settings-modal';
 import { SubjectModalComponent } from './features/modals/subject-modal/subject-modal';
@@ -32,6 +33,7 @@ import { TasksViewComponent } from './features/tasks/tasks-view';
     EventModalComponent,
     SubjectModalComponent,
     SettingsModalComponent,
+    AuthModalComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
