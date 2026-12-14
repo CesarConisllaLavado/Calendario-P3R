@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { CloudSyncService } from '../../../core/services/cloud-sync.service';
+import { isTauriRuntime } from '../../../core/services/desktop-updater.service';
 import { P3ModalComponent } from '../../../shared/components/p3-modal/p3-modal';
 
 @Component({
@@ -41,12 +42,35 @@ export class AuthModalComponent {
     });
   }
 
-  onContinueWithGoogle(): void {
+  async onContinueWithGoogle(): Promise<void> {
     if (this.loading() || this.googleLoading()) return;
     this.errorMsg.set('');
     this.googleLoading.set(true);
     const apiBase = this.cloudSync.getApiBase();
-    window.location.href = this.auth.getGoogleAuthUrl(apiBase);
+
+    if (!isTauriRuntime()) {
+      window.location.href = this.auth.getGoogleAuthUrl(apiBase);
+      return;
+    }
+
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      const rawHash = await invoke<string>('start_google_oauth', { apiBase });
+      const res = await this.store.completeDesktopOAuthHash(rawHash);
+      if (!res.ok) {
+        this.errorMsg.set(res.error || 'No se pudo iniciar sesión con Google.');
+      }
+    } catch (err) {
+      const msg =
+        typeof err === 'string'
+          ? err
+          : err instanceof Error
+            ? err.message
+            : 'No se pudo completar el inicio de sesión con Google.';
+      this.errorMsg.set(msg);
+    } finally {
+      this.googleLoading.set(false);
+    }
   }
 
   async onSendMagicLink(): Promise<void> {
