@@ -11,6 +11,10 @@ export class PwaService {
   readonly canInstall = signal(false);
 
   constructor() {
+    if ('__TAURI_INTERNALS__' in window) {
+      return;
+    }
+
     window.addEventListener('beforeinstallprompt', (e: Event) => {
       e.preventDefault();
       this.deferredPrompt = e as BeforeInstallPromptEvent;
