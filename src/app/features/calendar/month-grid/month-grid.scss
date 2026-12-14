@@ -46,9 +46,9 @@
 
 .cal-rows {
   position: relative;
-  flex: 0 0 auto;
+  flex: 1;
   display: grid;
-  grid-template-rows: repeat(6, clamp(84px, 12.6vh, 102px));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
   min-height: 0;
 }
 
