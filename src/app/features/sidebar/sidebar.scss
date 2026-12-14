@@ -246,3 +246,65 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+@media (max-width: 1380px) {
+  .sidebar {
+    padding: 14px 0 16px 0;
+  }
+
+  .sidebar-top {
+    gap: 22px;
+  }
+
+  .sidebar-bottom {
+    gap: 10px;
+  }
+
+  .brand-slot {
+    padding: 0 12px 0 20px;
+  }
+
+  .brand-lockup {
+    width: 122px;
+  }
+
+  .nav-list {
+    padding-right: 10px;
+  }
+
+  .nav-item {
+    padding: 0 18px 0 22px;
+    font-size: 22px;
+  }
+
+  .guest-nudge {
+    margin: 0 8px 0 14px;
+    padding: 8px 9px 9px 10px;
+    gap: 5px;
+  }
+
+  .guest-nudge-text {
+    font-size: 10.5px;
+  }
+
+  .guest-nudge-cta {
+    height: 25px;
+    font-size: 13px;
+  }
+
+  .sidebar-footer {
+    padding: 0 8px 0 14px;
+    gap: 8px;
+    font-size: 17px;
+  }
+
+  .avatar-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 14.5px;
+  }
+
+  .footer-divider {
+    height: 20px;
+  }
+}

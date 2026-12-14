@@ -249,3 +249,59 @@
   white-space: normal;
   overflow-wrap: break-word;
 }
+
+@media (max-width: 1380px) {
+  .cal-weekdays {
+    grid-template-columns: 44px repeat(7, 1fr);
+    padding: 5px 0 6px 0;
+  }
+
+  .weekday-label {
+    font-size: 12px;
+  }
+
+  .cal-rows {
+    flex: 1;
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+  }
+
+  .cal-row {
+    grid-template-columns: 44px repeat(7, 1fr);
+  }
+
+  .cal-tri-cursor {
+    width: 66px;
+    height: 43px;
+  }
+
+  .sem-cell {
+    padding-top: 13px;
+    font-size: 17px;
+  }
+
+  .day-cell {
+    padding: 8px 5px 5px 5px;
+    gap: 4px;
+
+    &.is-milestone .day-num {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  .day-num {
+    font-size: 21px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .today-label {
+    top: -10px;
+    font-size: 9px;
+  }
+
+  .event-chip {
+    padding: 3px 5px 3px 8px;
+    font-size: 10.5px;
+  }
+}

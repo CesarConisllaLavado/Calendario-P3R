@@ -1,9 +1,9 @@
-const CACHE_NAME = "p3-calendar-v1";
+const CACHE_NAME = "p3-calendar-v2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/rooftop-bg.jpg",
+  "./assets/rooftop-bg.webp",
   "./assets/p3-calendar-logo-humano.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
