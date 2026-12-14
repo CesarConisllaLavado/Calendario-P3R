@@ -472,6 +472,32 @@ export class CalendarStoreService {
     await this.completeAuthSync();
   }
 
+  async completeDesktopOAuthHash(
+    rawHash: string
+  ): Promise<{ ok: boolean; error?: string }> {
+    const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
+    const authToken = hashParams.get('auth_token')?.trim() || '';
+    const authError = hashParams.get('auth_error')?.trim() || '';
+
+    if (authError) {
+      return { ok: false, error: authError };
+    }
+    if (!authToken) {
+      return { ok: false, error: 'No se recibió el token de autenticación de Google.' };
+    }
+
+    const apiBase = this.cloudSync.getApiBase();
+    this.cloudSync.setStatus('offline', 'Verificando acceso...');
+    const res = await this.auth.completeTokenSession(authToken, apiBase);
+    if (!res.ok) {
+      this.cloudSync.setStatus('offline', 'Modo invitado · Solo guardado local');
+      return { ok: false, error: res.error || 'No se pudo completar el acceso' };
+    }
+
+    await this.completeAuthSync();
+    return { ok: true };
+  }
+
   logoutAccount(): void {
     this.auth.clearSession();
     this.events.set(deepClone(DEFAULT_EVENTS));
