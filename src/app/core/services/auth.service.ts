@@ -6,6 +6,7 @@ import { AuthResponse, AuthSession } from '../models/calendar.models';
 export class AuthService {
   readonly session = signal<AuthSession | null>(this.loadSession());
   readonly guestNudgeDismissed = signal<boolean>(this.loadNudgeDismissed());
+  readonly pendingAuthError = signal<string>('');
 
   readonly user = computed(() => this.session()?.user ?? null);
   readonly token = computed(() => this.session()?.token ?? null);
@@ -74,6 +75,92 @@ export class AuthService {
     } catch {
       return;
     }
+  }
+
+  async requestMagicLink(
+    email: string,
+    apiBase: string
+  ): Promise<{ ok: boolean; message?: string; devMagicLink?: string; error?: string }> {
+    try {
+      const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+      const res = await fetch(`${apiBase}/api/auth/magic-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, redirectUrl }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        devMagicLink?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        return { ok: false, error: data.error || 'No se pudo enviar el enlace de acceso' };
+      }
+      return {
+        ok: true,
+        message: data.message,
+        devMagicLink: data.devMagicLink,
+      };
+    } catch {
+      return { ok: false, error: 'Sin conexión con el servidor API' };
+    }
+  }
+
+  async verifyMagicLink(
+    token: string,
+    apiBase: string
+  ): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const res = await fetch(`${apiBase}/api/auth/magic-link/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+      const data = (await res.json().catch(() => ({}))) as AuthResponse;
+      if (!res.ok || !data.token || !data.user) {
+        return {
+          ok: false,
+          error: data.error || 'El enlace mágico expiró o ya fue utilizado',
+        };
+      }
+      this.saveSession({ token: data.token, user: data.user });
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Sin conexión con el servidor API' };
+    }
+  }
+
+  async completeTokenSession(
+    jwtToken: string,
+    apiBase: string
+  ): Promise<{ ok: boolean; error?: string }> {
+    try {
+      const res = await fetch(`${apiBase}/api/auth/me`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${jwtToken}` },
+      });
+      const data = (await res.json().catch(() => ({}))) as AuthResponse;
+      if (!res.ok || !data.user) {
+        return { ok: false, error: data.error || 'No se pudo validar tu sesión de Google' };
+      }
+      this.saveSession({ token: jwtToken, user: data.user });
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Sin conexión con el servidor API' };
+    }
+  }
+
+  getGoogleAuthUrl(apiBase: string): string {
+    const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+    const base = apiBase ? apiBase.replace(/\/+$/, '') : '';
+    return `${base}/api/auth/google?redirect=${encodeURIComponent(redirectUrl)}`;
+  }
+
+  consumePendingAuthError(): string {
+    const msg = this.pendingAuthError();
+    if (msg) this.pendingAuthError.set('');
+    return msg;
   }
 
   async register(

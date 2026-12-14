@@ -1,94 +1,96 @@
 <p3-modal
   [open]="store.authModalOpen()"
-  [title]="modalTitle()"
+  title="Acceder"
   (closed)="store.closeModals()"
 >
-  <div class="auth-intro">
-    Guarda tu calendario, materias y pendientes en la nube para sincronizarlos en cualquier dispositivo.
-  </div>
-
-  <div class="auth-tabs" role="tablist">
-    <button
-      class="auth-tab-btn"
-      type="button"
-      role="tab"
-      [class.is-active]="tab() === 'login'"
-      (click)="switchTab('login')"
-    >
-      Iniciar sesión
-    </button>
-    <button
-      class="auth-tab-btn"
-      type="button"
-      role="tab"
-      [class.is-active]="tab() === 'register'"
-      (click)="switchTab('register')"
-    >
-      Crear cuenta
-    </button>
-  </div>
+  <p class="auth-intro">
+    Sincroniza tu calendario, materias y pendientes en la nube. Si es tu primera vez, tu cuenta se crea al instante.
+  </p>
 
   @if (errorMsg()) {
     <div class="auth-error" role="alert">{{ errorMsg() }}</div>
   }
 
-  <form class="p3-form" (ngSubmit)="onSubmit()">
-    @if (tab() === 'register') {
-      <div class="p3-field">
-        <label class="p3-label" for="authNameInput">Nombre</label>
-        <input
-          id="authNameInput"
-          class="p3-input"
-          type="text"
-          name="name"
-          [(ngModel)]="name"
-          placeholder="Ej. César Conislla"
-          required
-          minlength="2"
-        />
+  @if (sentEmail()) {
+    <div class="auth-sent-card" role="status">
+      <div class="auth-sent-kicker">Enlace enviado</div>
+      <p class="auth-sent-text">
+        Enviamos un enlace de acceso único a <strong>{{ sentEmail() }}</strong>. Revisa tu bandeja de entrada o spam (vence en 15 min).
+      </p>
+      @if (devMagicLink()) {
+        <a class="cta-new-event auth-dev-link" [href]="devMagicLink()">
+          Abrir enlace (modo local)
+        </a>
+      }
+      <div class="auth-sent-actions">
+        <button class="p3-btn-ghost" type="button" (click)="resetSentState()">
+          Usar otro correo
+        </button>
+        <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">
+          Cerrar
+        </button>
       </div>
-    }
+    </div>
+  } @else {
+    <button
+      class="auth-google-btn"
+      type="button"
+      [disabled]="googleLoading() || loading()"
+      (click)="onContinueWithGoogle()"
+    >
+      <svg class="auth-google-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="#4285F4"
+          d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65Z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.3v3.09A12 12 0 0 0 12 24Z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29V6.62H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.38l3.99-3.09Z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.3 6.62l3.99 3.09c.94-2.84 3.59-4.95 6.71-4.95Z"
+        />
+      </svg>
+      <span>{{ googleLoading() ? 'Redirigiendo a Google...' : 'Continuar con Google' }}</span>
+    </button>
 
-    <div class="p3-field">
+    <div class="auth-divider" aria-hidden="true">
+      <span>O usa un magic link</span>
+    </div>
+
+    <form class="p3-form auth-magic-form" (ngSubmit)="onSendMagicLink()">
       <label class="p3-label" for="authEmailInput">Correo electrónico</label>
-      <input
-        id="authEmailInput"
-        class="p3-input"
-        type="email"
-        name="email"
-        [(ngModel)]="email"
-        placeholder="tu@correo.com"
-        required
-      />
-    </div>
+      <div class="auth-magic-row">
+        <input
+          id="authEmailInput"
+          class="p3-input"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="tu@correo.com"
+          autocomplete="email"
+          required
+        />
+        <button
+          class="cta-new-event auth-send-btn"
+          type="submit"
+          [disabled]="loading() || googleLoading()"
+        >
+          {{ loading() ? 'Enviando...' : 'Enviar enlace' }}
+        </button>
+      </div>
+    </form>
 
-    <div class="p3-field">
-      <label class="p3-label" for="authPassInput">Contraseña</label>
-      <input
-        id="authPassInput"
-        class="p3-input"
-        type="password"
-        name="password"
-        [(ngModel)]="password"
-        placeholder="Mínimo 6 caracteres"
-        required
-        minlength="6"
-      />
-    </div>
-
-    <div class="p3-modal-actions auth-actions">
-      <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">
+    <div class="auth-footer">
+      <span class="auth-note">Sin contraseñas · Enlace único de 15 min</span>
+      <button class="p3-btn-ghost auth-guest-btn" type="button" (click)="store.closeModals()">
         Seguir como invitado
       </button>
-      <button class="cta-new-event" type="submit" [disabled]="loading()">
-        @if (loading()) {
-          Conectando...
-        } @else if (tab() === 'register') {
-          Crear cuenta
-        } @else {
-          Entrar
-        }
-      </button>
     </div>
-  </form>
+  }
 </p3-modal>

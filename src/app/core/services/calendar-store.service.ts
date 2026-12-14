@@ -394,6 +394,48 @@ export class CalendarStoreService {
     this.goToday();
   }
 
+  async handleAuthCallbackFromUrl(): Promise<void> {
+    const url = new URL(window.location.href);
+    const magicToken = url.searchParams.get('magic_token')?.trim() || '';
+    const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''));
+    const authToken = hashParams.get('auth_token')?.trim() || '';
+    const authError = hashParams.get('auth_error')?.trim() || '';
+
+    if (!magicToken && !authToken && !authError) {
+      return;
+    }
+
+    url.searchParams.delete('magic_token');
+    hashParams.delete('auth_token');
+    hashParams.delete('auth_error');
+    const cleanSearch = url.searchParams.toString();
+    const cleanHash = hashParams.toString();
+    const cleanUrl = `${url.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${cleanHash ? `#${cleanHash}` : ''}`;
+    window.history.replaceState({}, document.title, cleanUrl);
+
+    if (authError) {
+      this.auth.pendingAuthError.set(authError);
+      this.openAuthModal('login');
+      return;
+    }
+
+    const apiBase = this.cloudSync.getApiBase();
+    this.cloudSync.setStatus('offline', 'Verificando acceso...');
+
+    const res = magicToken
+      ? await this.auth.verifyMagicLink(magicToken, apiBase)
+      : await this.auth.completeTokenSession(authToken, apiBase);
+
+    if (!res.ok) {
+      this.auth.pendingAuthError.set(res.error || 'No se pudo completar el acceso');
+      this.cloudSync.setStatus('offline', 'Modo invitado · Solo guardado local');
+      this.openAuthModal('login');
+      return;
+    }
+
+    await this.completeAuthSync();
+  }
+
   logoutAccount(): void {
     this.auth.clearSession();
     this.events.set(deepClone(DEFAULT_EVENTS));

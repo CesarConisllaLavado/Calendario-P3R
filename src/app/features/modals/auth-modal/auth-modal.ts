@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthModalTab } from '../../../core/models/calendar.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { CloudSyncService } from '../../../core/services/cloud-sync.service';
@@ -19,54 +18,68 @@ export class AuthModalComponent {
   private readonly auth = inject(AuthService);
   private readonly cloudSync = inject(CloudSyncService);
 
-  readonly tab = signal<AuthModalTab>('login');
   readonly loading = signal<boolean>(false);
+  readonly googleLoading = signal<boolean>(false);
   readonly errorMsg = signal<string>('');
+  readonly sentEmail = signal<string>('');
+  readonly sentMessage = signal<string>('');
+  readonly devMagicLink = signal<string>('');
 
-  name = '';
   email = '';
-  password = '';
-
-  readonly modalTitle = computed(() =>
-    this.tab() === 'register' ? 'Crear Cuenta' : 'Iniciar Sesión'
-  );
 
   constructor() {
     effect(() => {
       if (this.store.authModalOpen()) {
-        this.tab.set(this.store.authModalTab());
-        this.errorMsg.set('');
+        const pendingErr = this.auth.consumePendingAuthError();
+        this.errorMsg.set(pendingErr);
         this.loading.set(false);
-        this.password = '';
+        this.googleLoading.set(false);
+        this.sentEmail.set('');
+        this.sentMessage.set('');
+        this.devMagicLink.set('');
       }
     });
   }
 
-  switchTab(next: AuthModalTab): void {
-    this.tab.set(next);
+  onContinueWithGoogle(): void {
+    if (this.loading() || this.googleLoading()) return;
     this.errorMsg.set('');
+    this.googleLoading.set(true);
+    const apiBase = this.cloudSync.getApiBase();
+    window.location.href = this.auth.getGoogleAuthUrl(apiBase);
   }
 
-  async onSubmit(): Promise<void> {
-    if (this.loading()) return;
+  async onSendMagicLink(): Promise<void> {
+    if (this.loading() || this.googleLoading()) return;
+    const cleanEmail = this.email.trim();
+    if (!cleanEmail) {
+      this.errorMsg.set('Ingresa un correo electrónico válido');
+      return;
+    }
+
     this.errorMsg.set('');
     this.loading.set(true);
 
     const apiBase = this.cloudSync.getApiBase();
-    const res =
-      this.tab() === 'register'
-        ? await this.auth.register(this.name, this.email, this.password, apiBase)
-        : await this.auth.login(this.email, this.password, apiBase);
+    const res = await this.auth.requestMagicLink(cleanEmail, apiBase);
 
     this.loading.set(false);
     if (!res.ok) {
-      this.errorMsg.set(res.error || 'No se pudo completar el acceso');
+      this.errorMsg.set(res.error || 'No se pudo enviar el enlace de acceso');
       return;
     }
 
-    this.name = '';
-    this.email = '';
-    this.password = '';
-    await this.store.completeAuthSync();
+    this.sentEmail.set(cleanEmail);
+    this.sentMessage.set(
+      res.message || 'Te enviamos un enlace de acceso a tu correo. Revisa tu bandeja de entrada.'
+    );
+    this.devMagicLink.set(res.devMagicLink || '');
+  }
+
+  resetSentState(): void {
+    this.sentEmail.set('');
+    this.sentMessage.set('');
+    this.devMagicLink.set('');
+    this.errorMsg.set('');
   }
 }
