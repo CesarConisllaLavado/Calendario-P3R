@@ -90,3 +90,21 @@
   min-height: 0;
   min-width: 0;
 }
+
+@media (max-width: 1380px) {
+  .app-viewport {
+    grid-template-columns: 186px 1fr;
+  }
+
+  .bg-watermark {
+    left: 192px;
+    bottom: 32px;
+    font-size: 204px;
+  }
+
+  .workspace-main {
+    grid-template-columns: 1fr 272px;
+    gap: 10px;
+    padding: 12px 14px 10px 8px;
+  }
+}

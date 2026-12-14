@@ -46,3 +46,27 @@
   text-shadow: 0 2px 10px rgba(3, 12, 54, 0.45);
   white-space: nowrap;
 }
+
+@media (max-width: 1380px) {
+  .p3-view-header {
+    gap: 8px;
+    margin-bottom: 8px;
+    min-height: 42px;
+  }
+
+  .cal-title-lockup {
+    gap: 9px;
+  }
+
+  .cal-month {
+    font-size: 34px;
+
+    &.is-long {
+      font-size: 30px;
+    }
+  }
+
+  .cal-year {
+    font-size: 30px;
+  }
+}

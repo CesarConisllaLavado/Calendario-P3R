@@ -37,7 +37,3 @@ body {
   color: #ffffff;
   -webkit-font-smoothing: antialiased;
 }
-
-body.is-scaled .cal-rows {
-  grid-template-rows: repeat(6, 102px) !important;
-}

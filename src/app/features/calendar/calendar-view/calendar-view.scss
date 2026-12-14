@@ -55,3 +55,15 @@
   flex-direction: column;
   min-height: 0;
 }
+
+@media (max-width: 1380px) {
+  .nav-btn,
+  .view-btn {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .view-btn {
+    padding: 6px 12px;
+  }
+}

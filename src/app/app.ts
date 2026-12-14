@@ -1,11 +1,8 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   HostListener,
   inject,
-  viewChild,
 } from '@angular/core';
 import { CalendarStoreService } from './core/services/calendar-store.service';
 import { PwaService } from './core/services/pwa.service';
@@ -39,50 +36,20 @@ import { TasksViewComponent } from './features/tasks/tasks-view';
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent implements AfterViewInit {
+export class AppComponent {
   readonly store = inject(CalendarStoreService);
   private readonly pwa = inject(PwaService);
-  private readonly viewportRef = viewChild<ElementRef<HTMLDivElement>>('appViewport');
 
   constructor() {
     void this.pwa;
-  }
-
-  ngAfterViewInit(): void {
-    this.updateViewportScale();
-  }
-
-  @HostListener('window:resize')
-  onResize(): void {
-    this.updateViewportScale();
+    this.store.appScale.set(1);
+    document.body.classList.remove('is-scaled');
   }
 
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       this.store.closeModals();
-    }
-  }
-
-  private updateViewportScale(): void {
-    const vp = this.viewportRef()?.nativeElement;
-    if (!vp) return;
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    if (vw <= 1380) {
-      const scale = Math.min(vw / 1440, vh / 810);
-      this.store.appScale.set(scale);
-      document.body.classList.add('is-scaled');
-      vp.style.width = `${(vw / scale).toFixed(2)}px`;
-      vp.style.height = `${(vh / scale).toFixed(2)}px`;
-      vp.style.transform = `scale(${scale.toFixed(5)})`;
-    } else {
-      this.store.appScale.set(1);
-      document.body.classList.remove('is-scaled');
-      vp.style.width = '';
-      vp.style.height = '';
-      vp.style.transform = '';
     }
   }
 }

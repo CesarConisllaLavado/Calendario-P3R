@@ -488,3 +488,151 @@
   font-size: 16px;
   color: var(--p3-cyan);
 }
+
+@media (max-width: 1380px) {
+  .right-column {
+    padding: 2px 4px 2px 10px;
+  }
+
+  .hud-panel {
+    padding: 4px 2px 6px 2px;
+  }
+
+  .hud-clock-ribbon {
+    width: calc(100% + 22px);
+    height: 54px;
+    margin: 0 -22px 12px 0;
+    padding: 0 20px 0 12px;
+  }
+
+  .hud-clock-time {
+    font-size: 40px;
+  }
+
+  .today-hero {
+    grid-template-columns: 56px 1fr 74px;
+    column-gap: 6px;
+    height: 54px;
+    padding: 0 0 10px 0;
+  }
+
+  .today-big-num {
+    width: 56px;
+    font-size: 42px;
+  }
+
+  .today-weekday {
+    font-size: 16px;
+
+    &.is-long {
+      font-size: 13.5px;
+    }
+  }
+
+  .today-event-summary {
+    font-size: 11px;
+  }
+
+  .hud-mini-add-wrap {
+    width: 74px;
+    height: 32px;
+  }
+
+  .hud-mini-add {
+    font-size: 13.5px;
+    gap: 4px;
+  }
+
+  .hud-mini-add-plus {
+    font-size: 14px;
+  }
+
+  .hud-section-head {
+    margin-bottom: 8px;
+
+    &.is-compact {
+      margin-bottom: 6px;
+    }
+  }
+
+  .agenda-title {
+    font-size: 14px;
+  }
+
+  .timeline {
+    gap: 10px;
+    padding-left: 19px;
+  }
+
+  .timeline-item {
+    grid-template-columns: 42px 1fr auto;
+    gap: 6px;
+
+    &::before {
+      left: -19px;
+      width: 9px;
+      height: 9px;
+    }
+  }
+
+  .timeline-time {
+    font-size: 12px;
+  }
+
+  .timeline-title {
+    font-size: 13.5px;
+  }
+
+  .timeline-sub {
+    font-size: 11px;
+  }
+
+  .hud-radar {
+    margin-top: 14px;
+    padding-top: 10px;
+  }
+
+  .hud-radar-item {
+    padding: 4px 0;
+    font-size: 11.5px;
+  }
+
+  .hud-radar-date {
+    font-size: 13px;
+  }
+
+  .milestone-footer {
+    padding-top: 10px;
+    gap: 8px;
+  }
+
+  .milestone-row {
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .milestone-days-num {
+    font-size: 34px;
+    min-width: 32px;
+  }
+
+  .milestone-name {
+    font-size: 12.5px;
+  }
+
+  .milestone-date {
+    font-size: 10.5px;
+  }
+
+  .semester-progress {
+    gap: 5px;
+  }
+
+  .semester-progress-head {
+    font-size: 11px;
+  }
+
+  .semester-progress-pct {
+    font-size: 14.5px;
+  }
+}
