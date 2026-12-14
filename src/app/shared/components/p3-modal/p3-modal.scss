@@ -23,6 +23,10 @@
   @include chamfer-both(16px);
   box-shadow: 0 24px 60px rgba(1, 5, 24, 0.72);
   animation: p3ViewIn 0.18s $p3-ease-snap;
+
+  &.is-wide {
+    max-width: 680px;
+  }
 }
 
 .p3-modal-head {
