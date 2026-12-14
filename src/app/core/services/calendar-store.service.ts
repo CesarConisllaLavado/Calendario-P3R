@@ -167,12 +167,9 @@ export class CalendarStoreService {
   });
 
   readonly nextMilestoneForActiveDay = computed(() => {
+    const next = this.upcomingForActiveDay()[0];
+    if (!next) return null;
     const current = new Date(this.currentYear(), this.currentMonth() - 1, this.activeDay());
-    const next = this.upcomingForActiveDay()[0] ?? {
-      date: current,
-      name: 'Examen final',
-      meta: '10 dic · Auditorio A',
-    };
     const diff = Math.max(0, Math.round((next.date.getTime() - current.getTime()) / 86400000));
     return {
       daysStr: String(diff).padStart(2, '0'),

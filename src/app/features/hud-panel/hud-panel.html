@@ -120,14 +120,16 @@
     </div>
 
     <div class="milestone-footer" aria-label="Próximo hito y progreso del semestre">
-      <div class="milestone-row">
-        <div class="milestone-days-num">{{ store.nextMilestoneForActiveDay().daysStr }}</div>
-        <div class="milestone-info">
-          <span class="milestone-kicker">{{ store.nextMilestoneForActiveDay().kicker }}</span>
-          <span class="milestone-name">{{ store.nextMilestoneForActiveDay().name }}</span>
-          <span class="milestone-date">{{ store.nextMilestoneForActiveDay().meta }}</span>
+      @if (store.nextMilestoneForActiveDay(); as next) {
+        <div class="milestone-row">
+          <div class="milestone-days-num">{{ next.daysStr }}</div>
+          <div class="milestone-info">
+            <span class="milestone-kicker">{{ next.kicker }}</span>
+            <span class="milestone-name">{{ next.name }}</span>
+            <span class="milestone-date">{{ next.meta }}</span>
+          </div>
         </div>
-      </div>
+      }
 
       <div class="semester-progress">
         <div class="semester-progress-head">

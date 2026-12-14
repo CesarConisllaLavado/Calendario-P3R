@@ -8,6 +8,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { CalendarEvent } from '../../../core/models/calendar.models';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { dateKey } from '../../../core/utils/date.utils';
 
@@ -52,6 +53,17 @@ export class MonthGridComponent implements AfterViewInit {
     this.store.openEventModal({
       date: dateKey(this.store.currentYear(), this.store.currentMonth(), day),
     });
+  }
+
+  getVisibleChips(ev: CalendarEvent): string[] {
+    const items = ev.agenda?.length ? ev.agenda.map((a) => a.title) : [ev.chip];
+    if (items.length <= 3) return items;
+    return items.slice(0, 2);
+  }
+
+  getOverflowCount(ev: CalendarEvent): number {
+    const total = ev.agenda?.length || 1;
+    return total > 3 ? total - 2 : 0;
   }
 
   private positionTriangleOnDay(dayNum: number, instant = false): void {
