@@ -2,51 +2,184 @@
 @use 'mixins' as *;
 
 .auth-intro {
-  font-size: 12px;
-  line-height: 1.45;
-  color: rgba(214, 238, 255, 0.86);
-  margin-bottom: 14px;
-}
-
-.auth-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 14px;
-  background: rgba(4, 14, 62, 0.65);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-}
-
-.auth-tab-btn {
-  border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.84);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-style: italic;
-  font-size: 16px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 8px 10px;
-  cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
-
-  &.is-active {
-    background: var(--p3-cyan);
-    color: var(--p3-navy);
-  }
+  margin: 0 0 18px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(214, 238, 255, 0.88);
 }
 
 .auth-error {
-  margin-bottom: 12px;
-  padding: 8px 11px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
   background: rgba(239, 22, 70, 0.18);
   border-left: 3px solid var(--p3-crimson);
   color: #ffb3c2;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.4;
 }
 
-.auth-actions {
-  justify-content: space-between;
+.auth-google-btn {
+  width: 100%;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: none;
+  background: #ffffff;
+  color: var(--p3-navy);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  @include chamfer-both(10px);
+  transition: transform 0.14s $p3-ease-snap, background 0.14s ease, box-shadow 0.14s ease;
+
+  &:hover:not(:disabled) {
+    background: #dffbff;
+    box-shadow: 0 0 0 2px var(--p3-cyan);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+}
+
+.auth-google-icon {
+  flex: 0 0 auto;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px 0;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  span {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #64f4ff;
+    white-space: nowrap;
+  }
+}
+
+.auth-magic-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.auth-magic-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+
+  .p3-input {
+    min-width: 0;
+  }
+}
+
+.auth-send-btn {
+  white-space: nowrap;
+  padding: 0 16px;
+  min-height: 40px;
+}
+
+.auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.auth-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(182, 224, 255, 0.72);
+}
+
+.auth-guest-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.auth-sent-card {
+  padding: 14px 16px;
+  background: rgba(5, 16, 68, 0.78);
+  border-left: 3.5px solid var(--p3-cyan);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-sent-kicker {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p3-cyan);
+}
+
+.auth-sent-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(232, 246, 255, 0.92);
+
+  strong {
+    color: #ffffff;
+  }
+}
+
+.auth-dev-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 10px 14px;
+}
+
+.auth-sent-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+@media (max-width: 480px) {
+  .auth-magic-row {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

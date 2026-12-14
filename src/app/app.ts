@@ -46,6 +46,7 @@ export class AppComponent {
     void this.pwa;
     this.store.appScale.set(1);
     document.body.classList.remove('is-scaled');
+    void this.store.handleAuthCallbackFromUrl();
   }
 
   @HostListener('window:keydown', ['$event'])
