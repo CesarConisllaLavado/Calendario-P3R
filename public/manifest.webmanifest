@@ -1,6 +1,6 @@
 {
-  "name": "P3 Calendar — Persona 3 Reload",
-  "short_name": "P3 Calendar",
+  "name": "P3R Calendario",
+  "short_name": "P3R Calendario",
   "description": "Calendario académico con estética Persona 3 Reload, materias, pendientes y progreso de semestre.",
   "start_url": "./index.html",
   "scope": "./",
