@@ -113,7 +113,7 @@ export class CalendarStoreService {
       this.semesterStartDate(),
       this.totalWeeks(),
       this.events()
-    )
+    ).filter((w) => !w.allOutside)
   );
 
   readonly activeDateIso = computed(() =>

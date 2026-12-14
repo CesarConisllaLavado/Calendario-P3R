@@ -13,6 +13,7 @@
   <div
     #calendarRows
     class="cal-rows"
+    [style.grid-template-rows]="'repeat(' + store.monthWeeks().length + ', minmax(0, 1fr))'"
     (mouseleave)="store.setHoveredDay(null)"
   >
     <div #calTriCursor class="cal-tri-cursor" aria-hidden="true"></div>
