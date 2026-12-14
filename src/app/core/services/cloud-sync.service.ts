@@ -100,10 +100,7 @@ export class CloudSyncService {
         return false;
       }
       if (!res.ok) return false;
-      const data = (await res.json()) as RemoteStateResponse;
-      const storageLabel =
-        data.storage === 'neon-postgres' ? 'Neon PostgreSQL' : 'Servidor local';
-      this.setStatus('ok', `Sincronizado · ${storageLabel}`);
+      this.setStatus('ok', 'Sincronizado en la nube');
       return true;
     } catch {
       this.setStatus('offline', 'Sin conexión (guardado local)');
@@ -131,10 +128,8 @@ export class CloudSyncService {
         return null;
       }
       const data = (await res.json()) as RemoteStateResponse;
-      const storageLabel =
-        data.storage === 'neon-postgres' ? 'Neon PostgreSQL' : 'Servidor local';
       if (data.initialized) {
-        this.setStatus('ok', `Conectado · ${storageLabel}`);
+        this.setStatus('ok', 'Conectado en la nube');
       }
       return data;
     } catch {

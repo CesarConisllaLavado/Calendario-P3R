@@ -91,18 +91,6 @@
       }
     </div>
 
-    <div class="p3-field">
-      <label class="p3-label" for="setApiUrl">URL API (vacío = automático)</label>
-      <input
-        id="setApiUrl"
-        class="p3-input"
-        type="text"
-        name="apiUrl"
-        [(ngModel)]="apiUrl"
-        placeholder="Ej. https://mi-backend.vercel.app"
-      />
-    </div>
-
     <div class="p3-modal-divider"></div>
 
     <div class="p3-utility-row">
@@ -116,9 +104,9 @@
       <button
         class="p3-btn-danger-ghost"
         type="button"
-        (click)="store.clearDemoData()"
+        (click)="store.openResetModal()"
       >
-        Empezar limpio
+        Reiniciar calendario
       </button>
       <button
         class="p3-btn-ghost utility-restore-btn"

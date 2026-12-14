@@ -90,6 +90,16 @@ export class CalendarStoreService {
   readonly settingsModalOpen = signal<boolean>(false);
   readonly authModalOpen = signal<boolean>(false);
   readonly authModalTab = signal<AuthModalTab>('login');
+  readonly onboardingModalOpen = signal<boolean>(false);
+  readonly resetModalOpen = signal<boolean>(false);
+  readonly eventsManagerOpen = signal<boolean>(false);
+  readonly pendingDeleteEvent = signal<{
+    iso: string;
+    idx: number;
+    title: string;
+    time: string;
+    dateLabel: string;
+  } | null>(null);
 
   readonly activeDay = computed(() => this.hoveredDay() ?? this.selectedDay());
 
@@ -367,12 +377,38 @@ export class CalendarStoreService {
       }
       this.persistLocalOnly();
     } else {
-      await this.cloudSync.pushState(this.getStatePayload());
+      this.onboardingModalOpen.set(true);
     }
   }
 
-  async syncNowManual(apiUrl: string): Promise<void> {
-    this.cloudSync.updateConfig(apiUrl);
+  chooseOnboardingClean(): void {
+    this.events.set({});
+    this.subjects.set([]);
+    this.tasks.set([]);
+    this.settings.update((s) => ({ ...s, useRealToday: true }));
+    this.onboardingModalOpen.set(false);
+    this.persistAll();
+    this.goToday();
+  }
+
+  chooseOnboardingDemo(): void {
+    this.onboardingModalOpen.set(false);
+    this.persistAll();
+  }
+
+  chooseOnboardingGuestClean(): void {
+    this.auth.clearSession();
+    this.cloudSync.setStatus('offline', 'Modo invitado · Solo guardado local');
+    this.events.set({});
+    this.subjects.set([]);
+    this.tasks.set([]);
+    this.settings.update((s) => ({ ...s, useRealToday: true }));
+    this.onboardingModalOpen.set(false);
+    this.persistLocalOnly();
+    this.goToday();
+  }
+
+  async syncNowManual(): Promise<void> {
     if (!this.auth.isAuthenticated()) {
       this.cloudSync.setStatus('offline', 'Modo invitado · Inicia sesión para sincronizar');
       return;
@@ -515,7 +551,13 @@ export class CalendarStoreService {
     }
   }
 
+  openEventsManager(): void {
+    this.closeModals();
+    this.eventsManagerOpen.set(true);
+  }
+
   openEventModal(prefill: EventModalPrefill = {}): void {
+    this.eventsManagerOpen.set(false);
     this.editingEventRef.set(null);
     this.eventModalPrefill.set({
       title: prefill.title || '',
@@ -533,6 +575,7 @@ export class CalendarStoreService {
     const item = ev?.agenda?.[idx];
     if (!ev || !item) return;
 
+    this.eventsManagerOpen.set(false);
     this.editingEventRef.set({ iso, idx });
     this.eventModalPrefill.set({
       title: item.title || '',
@@ -543,6 +586,33 @@ export class CalendarStoreService {
       milestone: Boolean(ev.milestone),
     });
     this.eventModalOpen.set(true);
+  }
+
+  requestDeleteEventItem(iso: string, idx: number): void {
+    const ev = this.events()[iso];
+    const item = ev?.agenda?.[idx];
+    if (!ev || !item) return;
+
+    const [y, m, d] = iso.split('-').map(Number);
+    const monthLabel = MONTH_SHORT[(m || 1) - 1] || '';
+    this.pendingDeleteEvent.set({
+      iso,
+      idx,
+      title: item.title || ev.chip || 'Evento',
+      time: item.time || '09:00',
+      dateLabel: `${d} ${monthLabel} ${y}`,
+    });
+  }
+
+  cancelDeleteEventItem(): void {
+    this.pendingDeleteEvent.set(null);
+  }
+
+  confirmDeleteEventItem(): void {
+    const pending = this.pendingDeleteEvent();
+    if (!pending) return;
+    this.deleteEventItem(pending.iso, pending.idx);
+    this.pendingDeleteEvent.set(null);
   }
 
   saveEvent(form: {
@@ -708,7 +778,6 @@ export class CalendarStoreService {
     semesterStart: string;
     totalWeeks: number;
     useRealToday: boolean;
-    apiUrl: string;
   }): void {
     this.settings.set({
       semesterName: form.semesterName.trim() || 'Semestre 02',
@@ -716,16 +785,20 @@ export class CalendarStoreService {
       totalWeeks: Math.max(8, Math.min(26, Number(form.totalWeeks) || 18)),
       useRealToday: Boolean(form.useRealToday),
     });
-    this.cloudSync.updateConfig(form.apiUrl);
     this.persistAll();
     this.closeModals();
     this.goToday();
   }
 
-  clearDemoData(): void {
-    if (!confirm('¿Borrar todos los eventos, materias y pendientes de ejemplo para empezar limpio?')) {
-      return;
-    }
+  openResetModal(): void {
+    this.resetModalOpen.set(true);
+  }
+
+  closeResetModal(): void {
+    this.resetModalOpen.set(false);
+  }
+
+  confirmResetCalendar(): void {
     this.events.set({});
     this.subjects.set([]);
     this.tasks.set([]);
@@ -763,6 +836,10 @@ export class CalendarStoreService {
     this.subjectModalOpen.set(false);
     this.settingsModalOpen.set(false);
     this.authModalOpen.set(false);
+    this.onboardingModalOpen.set(false);
+    this.resetModalOpen.set(false);
+    this.eventsManagerOpen.set(false);
+    this.pendingDeleteEvent.set(null);
     this.editingEventRef.set(null);
     this.editingSubjectIdx.set(null);
   }

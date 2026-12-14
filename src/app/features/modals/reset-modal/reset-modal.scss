@@ -1,0 +1,136 @@
+// Creado: 2026-12-14 08:48
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.p3-reset-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  background: rgba(2, 6, 28, 0.8);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.p3-reset-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  background: linear-gradient(160deg, rgba(16, 12, 54, 0.98) 0%, rgba(5, 8, 34, 0.99) 100%);
+  border-top: 3px solid var(--p3-crimson);
+  padding: 22px 24px 20px 24px;
+  @include chamfer-both(14px);
+  box-shadow: 0 24px 64px rgba(1, 4, 20, 0.86);
+  animation: p3ViewIn 0.16s $p3-ease-snap;
+}
+
+.p3-reset-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.p3-reset-title {
+  margin: 0;
+  font-family: var(--font-impact);
+  font-size: 21px;
+  color: #ffffff;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
+  transform-origin: left center;
+}
+
+.p3-reset-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  @include slant-parallelogram(5px);
+
+  &:hover {
+    background: var(--p3-crimson);
+  }
+}
+
+.p3-reset-copy {
+  margin: 0 0 12px 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: rgba(220, 238, 255, 0.88);
+}
+
+.p3-reset-warning {
+  padding: 10px 13px;
+  margin-bottom: 14px;
+  background: rgba(239, 22, 70, 0.14);
+  border-left: 3.5px solid var(--p3-crimson);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ffd0da;
+
+  strong {
+    color: #ffffff;
+    letter-spacing: 0.06em;
+  }
+}
+
+.p3-reset-label {
+  color: #ff8aa0;
+}
+
+.p3-reset-input {
+  letter-spacing: 0.06em;
+  font-weight: 700;
+
+  &:focus {
+    border-color: var(--p3-crimson);
+  }
+}
+
+.p3-reset-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+
+  .p3-btn-ghost {
+    height: 36px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.p3-reset-confirm-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  background: var(--p3-crimson);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  @include chamfer-both(8px);
+  transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    background: rgba(239, 22, 70, 0.25);
+    color: rgba(255, 210, 220, 0.55);
+    cursor: not-allowed;
+  }
+}

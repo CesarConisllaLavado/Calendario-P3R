@@ -1,0 +1,66 @@
+<!-- Creado: 2026-12-14 08:48 -->
+@if (store.resetModalOpen()) {
+  <div class="p3-reset-backdrop" (click)="onBackdropClick($event)">
+    <div
+      class="p3-reset-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="p3ResetTitle"
+    >
+      <div class="p3-reset-head">
+        <h3 id="p3ResetTitle" class="p3-reset-title">Reiniciar calendario</h3>
+        <button
+          class="p3-reset-close"
+          type="button"
+          aria-label="Cancelar"
+          (click)="store.closeResetModal()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p class="p3-reset-copy">
+        Esta acción eliminará todos tus eventos, materias y pendientes actuales. No se puede deshacer.
+      </p>
+
+      <div class="p3-reset-warning">
+        Escribe <strong>{{ requiredWord }}</strong> para confirmar el reinicio completo.
+      </div>
+
+      <form class="p3-form" (ngSubmit)="onSubmit()">
+        <div class="p3-field">
+          <label class="p3-label p3-reset-label" for="resetConfirmInput">
+            Confirmación
+          </label>
+          <input
+            id="resetConfirmInput"
+            class="p3-input p3-reset-input"
+            type="text"
+            name="confirmText"
+            [(ngModel)]="confirmText"
+            [placeholder]="requiredWord"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="p3-reset-actions">
+          <button
+            class="p3-btn-ghost"
+            type="button"
+            (click)="store.closeResetModal()"
+          >
+            Cancelar
+          </button>
+          <button
+            class="p3-reset-confirm-btn"
+            type="submit"
+            [disabled]="!isConfirmed"
+          >
+            Confirmar reinicio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

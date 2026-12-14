@@ -1,0 +1,51 @@
+<!-- Creado: 2026-12-14 08:47 -->
+@if (store.pendingDeleteEvent(); as item) {
+  <div class="p3-confirm-backdrop" (click)="onBackdropClick($event)">
+    <div class="p3-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="p3ConfirmTitle">
+      <div class="p3-confirm-head">
+        <h3 id="p3ConfirmTitle" class="p3-confirm-title">¿Estás seguro?</h3>
+        <button
+          class="p3-confirm-close"
+          type="button"
+          aria-label="Cerrar confirmación"
+          (click)="store.cancelDeleteEventItem()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p class="p3-confirm-copy">
+        Esta acción eliminará el siguiente evento agendado de tu calendario:
+      </p>
+
+      <div class="p3-confirm-target">
+        <div class="p3-confirm-target-title">{{ item.title }}</div>
+        <div class="p3-confirm-target-meta">{{ item.dateLabel }} · {{ item.time }}</div>
+      </div>
+
+      <div class="p3-confirm-actions">
+        <button
+          class="p3-btn-ghost"
+          type="button"
+          (click)="store.cancelDeleteEventItem()"
+        >
+          Cancelar
+        </button>
+        <button
+          class="p3-confirm-delete-btn"
+          type="button"
+          [class.is-locked]="isLocked()"
+          [disabled]="isLocked()"
+          (click)="onConfirm()"
+        >
+          <span
+            class="p3-confirm-delete-fill"
+            aria-hidden="true"
+            [style.width.%]="progressPct()"
+          ></span>
+          <span class="p3-confirm-delete-label">{{ countdownLabel() }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}
