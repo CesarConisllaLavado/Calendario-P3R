@@ -53,8 +53,17 @@
             </div>
 
             @if (item.event; as ev) {
-              <div [class]="'event-chip type-' + ev.type" [title]="ev.chip">
-                <span class="event-chip-text">{{ ev.chip }}</span>
+              @let chips = getVisibleChips(ev);
+              @let extra = getOverflowCount(ev);
+              <div class="event-chips-stack" [class.is-stacked]="chips.length > 1 || extra > 0">
+                @for (label of chips; track $index) {
+                  <div [class]="'event-chip type-' + ev.type" [title]="label">
+                    <span class="event-chip-text">{{ label }}</span>
+                  </div>
+                }
+                @if (extra > 0) {
+                  <div class="event-chip-more">+{{ extra }} más</div>
+                }
               </div>
             }
           </div>
