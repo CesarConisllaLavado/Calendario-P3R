@@ -5,6 +5,7 @@ import {
   inject,
 } from '@angular/core';
 import { CalendarStoreService } from './core/services/calendar-store.service';
+import { isTauriRuntime } from './core/services/desktop-updater.service';
 import { PwaService } from './core/services/pwa.service';
 import { CalendarViewComponent } from './features/calendar/calendar-view/calendar-view';
 import { HudPanelComponent } from './features/hud-panel/hud-panel';
@@ -63,8 +64,29 @@ export class AppComponent {
     }
   }
 
+  @HostListener('window:contextmenu', ['$event'])
+  onContextMenu(event: MouseEvent): void {
+    if (!isTauriRuntime()) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, [contenteditable="true"]')) {
+      return;
+    }
+    event.preventDefault();
+  }
+
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
+    if (isTauriRuntime()) {
+      const key = event.key.toLowerCase();
+      if (
+        (event.ctrlKey && (key === 'p' || key === 's' || key === 'u')) ||
+        (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight'))
+      ) {
+        event.preventDefault();
+        return;
+      }
+    }
+
     if (event.key === 'Escape') {
       if (this.store.resetModalOpen()) {
         this.store.closeResetModal();
