@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { CalendarStoreService } from '../../core/services/calendar-store.service';
-import { PwaService } from '../../core/services/pwa.service';
+import { isTauriRuntime } from '../../core/services/desktop-updater.service';
 import { P3ViewHeaderComponent } from '../../shared/components/p3-view-header/p3-view-header';
 
 @Component({
@@ -13,7 +13,8 @@ import { P3ViewHeaderComponent } from '../../shared/components/p3-view-header/p3
 })
 export class SemesterViewComponent {
   readonly store = inject(CalendarStoreService);
-  readonly pwa = inject(PwaService);
+  readonly isDesktop = isTauriRuntime();
+  readonly releasesUrl = 'https://github.com/CesarConisllaLavado/Calendario-P3R/releases/latest';
 
   readonly subjectsCountPadded = computed(() =>
     String(this.store.subjects().length).padStart(2, '0')
