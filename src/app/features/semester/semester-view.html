@@ -4,10 +4,15 @@
     [accent]="'' + store.semesterMetrics().startYear"
   >
     <span class="p3-view-sub">{{ store.semesterMetrics().rangeLabel }}</span>
-    @if (pwa.canInstall()) {
-      <button class="cta-new-event p3-btn-outline" type="button" (click)="pwa.promptInstall()">
+    @if (!isDesktop) {
+      <a
+        class="p3-btn-outline"
+        [href]="releasesUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         Instalar app
-      </button>
+      </a>
     }
     <button class="p3-btn-outline" type="button" (click)="store.openSettingsModal()">
       Configurar

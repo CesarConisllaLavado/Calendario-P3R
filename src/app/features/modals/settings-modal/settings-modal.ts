@@ -22,24 +22,21 @@ export class SettingsModalComponent {
   semesterStart = '';
   totalWeeks = 18;
   useRealToday = false;
-  apiUrl = '';
 
   constructor() {
     effect(() => {
       if (this.store.settingsModalOpen()) {
         const s = this.store.settings();
-        const cfg = this.cloudSync.config();
         this.semesterName = s.semesterName;
         this.semesterStart = s.semesterStart;
         this.totalWeeks = this.store.totalWeeks();
         this.useRealToday = Boolean(s.useRealToday);
-        this.apiUrl = cfg.apiUrl;
       }
     });
   }
 
   onSyncNow(): void {
-    void this.store.syncNowManual(this.apiUrl);
+    void this.store.syncNowManual();
   }
 
   onSubmit(): void {
@@ -48,7 +45,6 @@ export class SettingsModalComponent {
       semesterStart: this.semesterStart,
       totalWeeks: this.totalWeeks,
       useRealToday: this.useRealToday,
-      apiUrl: this.apiUrl,
     });
   }
 }

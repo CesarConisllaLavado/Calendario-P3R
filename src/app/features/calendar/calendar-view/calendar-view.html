@@ -43,6 +43,15 @@
       </button>
     </div>
 
+    <button
+      class="p3-btn-outline"
+      type="button"
+      title="Ver, editar o eliminar eventos agendados"
+      (click)="store.openEventsManager()"
+    >
+      ✎ Editar
+    </button>
+
     <button class="cta-new-event" type="button" (click)="store.openEventModal()">
       <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
         <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />

@@ -1,0 +1,99 @@
+<!-- Creado: 2026-12-14 08:46 -->
+<p3-modal
+  [open]="store.eventsManagerOpen()"
+  title="Editar Eventos"
+  [wide]="true"
+  (closed)="store.closeModals()"
+>
+  <div class="em-toolbar">
+    <div class="em-scope-toggle" role="tablist" aria-label="Filtrar eventos">
+      <button
+        class="em-scope-btn"
+        type="button"
+        role="tab"
+        [class.is-active]="scope() === 'all'"
+        (click)="scope.set('all')"
+      >
+        Todos ({{ allRows().length }})
+      </button>
+      <button
+        class="em-scope-btn"
+        type="button"
+        role="tab"
+        [class.is-active]="scope() === 'month'"
+        (click)="scope.set('month')"
+      >
+        Este mes
+      </button>
+    </div>
+
+    <input
+      class="p3-input em-search"
+      type="search"
+      placeholder="Buscar por título, aula o fecha..."
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+  </div>
+
+  <div class="em-list" role="list">
+    @if (filteredRows().length > 0) {
+      @for (row of filteredRows(); track row.key) {
+        <div class="em-row" [class]="'em-row type-' + row.type" role="listitem">
+          <div class="em-date-col">
+            <span class="em-day">{{ row.dayNum }}</span>
+            <span class="em-month">{{ row.monthShort }}</span>
+          </div>
+
+          <div class="em-info">
+            <div class="em-title-line">
+              <span class="em-time">{{ row.time }}</span>
+              <span class="em-title">{{ row.title }}</span>
+              @if (row.milestone) {
+                <span class="em-milestone" title="Hito clave">★ HITO</span>
+              }
+            </div>
+            @if (row.sub) {
+              <div class="em-sub">{{ row.sub }}</div>
+            }
+          </div>
+
+          <div class="em-actions">
+            <button
+              class="em-btn-edit"
+              type="button"
+              title="Editar evento"
+              (click)="onEdit(row)"
+            >
+              ✎ Editar
+            </button>
+            <button
+              class="em-btn-del"
+              type="button"
+              title="Eliminar evento"
+              (click)="onRequestDelete(row)"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="em-empty">
+        <p>No hay eventos agendados que coincidan.</p>
+        <button class="cta-new-event" type="button" (click)="onAddNew()">
+          + Nuevo evento
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="em-footer">
+    <span class="em-footer-hint">
+      Usa <strong>✎ Editar</strong> para cambiar fecha/hora o <strong>✕</strong>&nbsp;para eliminar con confirmación.
+    </span>
+    <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">
+      Cerrar
+    </button>
+  </div>
+</p3-modal>

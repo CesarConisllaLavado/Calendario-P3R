@@ -1,4 +1,4 @@
-const CACHE_NAME = "p3-calendar-v2";
+const CACHE_NAME = "p3-calendar-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

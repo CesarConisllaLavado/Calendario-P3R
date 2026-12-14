@@ -10,6 +10,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 export class P3ModalComponent {
   readonly open = input.required<boolean>();
   readonly title = input.required<string>();
+  readonly wide = input<boolean>(false);
   readonly closed = output<void>();
 
   onBackdropClick(event: MouseEvent): void {
