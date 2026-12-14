@@ -16,6 +16,7 @@ import { SemesterViewComponent } from './features/semester/semester-view';
 import { SidebarComponent } from './features/sidebar/sidebar';
 import { SubjectsViewComponent } from './features/subjects/subjects-view';
 import { TasksViewComponent } from './features/tasks/tasks-view';
+import { UpdateBannerComponent } from './shared/components/update-banner/update-banner';
 
 @Component({
   selector: 'p3-root',
@@ -31,6 +32,7 @@ import { TasksViewComponent } from './features/tasks/tasks-view';
     SubjectModalComponent,
     SettingsModalComponent,
     AuthModalComponent,
+    UpdateBannerComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',

@@ -1,0 +1,71 @@
+<!-- Creado: 2026-12-13 22:15 -->
+@if (updater.visible()) {
+  <aside
+    class="p3-update-banner"
+    role="status"
+    aria-live="polite"
+    [class.is-error]="updater.status() === 'error'"
+  >
+    <div class="p3-update-accent" aria-hidden="true"></div>
+
+    <div class="p3-update-body">
+      <div class="p3-update-eyebrow">
+        <span class="p3-update-dot" aria-hidden="true"></span>
+        <span>ACTUALIZACIÓN DISPONIBLE</span>
+        @if (updater.version()) {
+          <span class="p3-update-ver">v{{ updater.version() }}</span>
+        }
+      </div>
+
+      @switch (updater.status()) {
+        @case ('available') {
+          <p class="p3-update-copy">
+            Hay una nueva versión de P3 Calendar lista para instalarse.
+          </p>
+        }
+        @case ('downloading') {
+          <div class="p3-update-progress-row">
+            <span class="p3-update-copy">Descargando actualización...</span>
+            <span class="p3-update-pct">{{ updater.progress() }}%</span>
+          </div>
+          <div class="p3-update-bar-track" aria-hidden="true">
+            <div
+              class="p3-update-bar-fill"
+              [style.width.%]="updater.progress()"
+            ></div>
+          </div>
+        }
+        @case ('installing') {
+          <p class="p3-update-copy">
+            Aplicando cambios y reiniciando P3 Calendar...
+          </p>
+        }
+        @case ('error') {
+          <p class="p3-update-copy is-error-text">
+            {{ updater.errorMessage() || 'No se pudo descargar la actualización.' }}
+          </p>
+        }
+      }
+    </div>
+
+    <div class="p3-update-actions">
+      @if (updater.status() === 'available' || updater.status() === 'error') {
+        <button
+          type="button"
+          class="p3-update-btn-primary"
+          (click)="updater.installUpdate()"
+        >
+          {{ updater.status() === 'error' ? 'Reintentar' : 'Actualizar' }}
+        </button>
+        <button
+          type="button"
+          class="p3-update-btn-dismiss"
+          (click)="updater.dismiss()"
+          aria-label="Posponer actualización"
+        >
+          Después
+        </button>
+      }
+    </div>
+  </aside>
+}

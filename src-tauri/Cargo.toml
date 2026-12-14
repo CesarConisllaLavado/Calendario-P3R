@@ -1,0 +1,23 @@
+# Creado: 2026-12-13 22:13
+[package]
+name = "p3-calendar-desktop"
+version = "1.0.0"
+description = "P3 Calendar — Calendario académico estilo Persona 3 Reload"
+authors = ["CesarConisllaLavado"]
+edition = "2021"
+
+[lib]
+name = "p3_calendar_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-updater = "2"
