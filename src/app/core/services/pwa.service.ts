@@ -15,13 +15,18 @@ export class PwaService {
       return;
     }
 
-    window.addEventListener('beforeinstallprompt', (e: Event) => {
-      e.preventDefault();
-      this.deferredPrompt = e as BeforeInstallPromptEvent;
-      this.canInstall.set(true);
-    });
+    const host = window.location.hostname;
+    const isLocal = host === 'localhost' || host === '127.0.0.1';
 
     if ('serviceWorker' in navigator) {
+      if (isLocal) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .catch(() => undefined);
+        return;
+      }
+
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => undefined);
       });
