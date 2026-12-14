@@ -59,6 +59,25 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Read GitHub Release notes
+        id: release_notes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $body = ""
+          if ($tag -match '^v\d+\.\d+\.\d+$') {
+            $body = (gh release view $tag --json body -q .body 2>$null) -join "`n"
+          }
+          if ([string]::IsNullOrWhiteSpace($body)) {
+            $body = "Nueva versión de P3 Calendar disponible con mejoras y correcciones."
+          }
+          $eof = "EOF_RELEASE_NOTES_$([guid]::NewGuid().ToString('N'))"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "body<<$eof"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value $body
+          Add-Content -Path $env:GITHUB_OUTPUT -Value $eof
+
       - name: Build and publish Tauri desktop release
         uses: tauri-apps/tauri-action@v0
         env:
@@ -67,6 +86,6 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: 'P3 Calendar v__VERSION__'
-          releaseBody: 'Instalador de escritorio de P3 Calendar para Windows. Si ya tienes la app instalada, te avisará y se actualizará automáticamente.'
+          releaseBody: ${{ steps.release_notes.outputs.body }}
           releaseDraft: false
           prerelease: false
