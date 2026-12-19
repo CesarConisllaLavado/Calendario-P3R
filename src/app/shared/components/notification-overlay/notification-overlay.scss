@@ -1,0 +1,207 @@
+// Creado: 2026-12-16 22:26
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.p3-notif-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  width: 312px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.p3-notif-card {
+  position: relative;
+  display: flex;
+  pointer-events: auto;
+  background: linear-gradient(135deg, rgba(4, 15, 62, 0.94) 0%, rgba(2, 10, 44, 0.96) 100%);
+  border: 1.5px solid rgba(58, 244, 253, 0.48);
+  box-shadow:
+    0 14px 36px rgba(2, 8, 36, 0.72),
+    0 0 18px rgba(58, 244, 253, 0.22);
+  backdrop-filter: blur(14px);
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  padding: 11px 16px 12px 18px;
+  animation: p3NotifIn 0.24s $p3-ease-snap;
+
+  &.accent-cyan {
+    border-color: rgba(58, 244, 253, 0.65);
+
+    .p3-notif-bar {
+      background: var(--p3-cyan);
+      box-shadow: 0 0 12px rgba(58, 244, 253, 0.75);
+    }
+
+    .p3-notif-lead {
+      background: var(--p3-cyan);
+      color: var(--p3-navy);
+    }
+  }
+
+  &.accent-amber {
+    border-color: rgba(254, 240, 71, 0.65);
+    box-shadow:
+      0 14px 36px rgba(2, 8, 36, 0.72),
+      0 0 18px rgba(254, 240, 71, 0.2);
+
+    .p3-notif-bar {
+      background: var(--p3-yellow);
+      box-shadow: 0 0 12px rgba(254, 240, 71, 0.75);
+    }
+
+    .p3-notif-lead {
+      background: var(--p3-yellow);
+      color: var(--p3-navy);
+    }
+  }
+
+  &.accent-crimson {
+    border-color: rgba(255, 92, 122, 0.72);
+    box-shadow:
+      0 14px 36px rgba(2, 8, 36, 0.72),
+      0 0 18px rgba(239, 22, 70, 0.28);
+
+    .p3-notif-bar {
+      background: var(--p3-crimson);
+      box-shadow: 0 0 12px rgba(239, 22, 70, 0.8);
+    }
+
+    .p3-notif-lead {
+      background: var(--p3-crimson);
+      color: #ffffff;
+    }
+  }
+
+  &.accent-magenta {
+    border-color: rgba(248, 68, 217, 0.82);
+    box-shadow:
+      0 14px 36px rgba(2, 8, 36, 0.76),
+      0 0 22px rgba(248, 68, 217, 0.36);
+
+    .p3-notif-bar {
+      background: var(--p3-magenta);
+      box-shadow: 0 0 14px rgba(248, 68, 217, 0.88);
+    }
+
+    .p3-notif-lead {
+      background: var(--p3-magenta);
+      color: #ffffff;
+    }
+  }
+}
+
+.p3-notif-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+}
+
+.p3-notif-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.p3-notif-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.p3-notif-lead {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  @include slant-parallelogram(4px);
+}
+
+.p3-notif-kind {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(196, 232, 255, 0.84);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p3-notif-close {
+  margin-left: auto;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.82);
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+
+  &:hover {
+    background: var(--p3-crimson);
+    color: #ffffff;
+  }
+}
+
+.p3-notif-title {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p3-notif-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgba(206, 234, 255, 0.84);
+  min-width: 0;
+}
+
+.p3-notif-time {
+  flex: 0 0 auto;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--p3-cyan);
+}
+
+.p3-notif-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes p3NotifIn {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 10px, 0) skewX(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(0);
+  }
+}
