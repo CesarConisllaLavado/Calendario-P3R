@@ -168,6 +168,29 @@
     background: rgba(243, 198, 79, 0.18);
   }
 
+  &.is-today .day-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2.5px solid var(--p3-cyan);
+    background: rgba(58, 244, 253, 0.24);
+    color: #ffffff;
+    box-shadow:
+      0 0 14px rgba(58, 244, 253, 0.62),
+      inset 0 0 8px rgba(58, 244, 253, 0.26);
+  }
+
+  &.is-today.is-milestone .day-num {
+    border-color: var(--p3-cyan);
+    box-shadow:
+      0 0 0 2.5px var(--p3-gold),
+      0 0 16px rgba(58, 244, 253, 0.65);
+  }
+
+  &.is-holding .day-num {
+    transform: scale(1.06);
+  }
+
   &.is-tri-active .day-num {
     color: #ffffff !important;
     transform: scale(1.1);
@@ -181,6 +204,50 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.day-num-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hold-ring-svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+  z-index: 6;
+  filter: drop-shadow(0 0 7px rgba(254, 240, 71, 0.85));
+}
+
+.hold-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 3;
+}
+
+.hold-ring-progress {
+  fill: none;
+  stroke: var(--p3-yellow);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: p3HoldFill 0.58s linear forwards;
+}
+
+@keyframes p3HoldFill {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .day-num {
@@ -268,6 +335,28 @@
   background: rgba(4, 14, 58, 0.82);
   overflow: hidden;
   @include left-accent-bar(3.5px, #4e95ff);
+
+  &.is-recurring-chip {
+    padding: 2.5px 6px 2.5px 8px;
+    font-size: 10.5px;
+    line-height: 1.22;
+
+    .event-chip-text {
+      display: block;
+      -webkit-line-clamp: unset;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.chip-rec-tag {
+  display: inline-block;
+  margin-right: 3px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--p3-cyan);
 }
 
 .event-chip-more {

@@ -4,13 +4,28 @@ import {
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
   effect,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
-import { CalendarEvent } from '../../../core/models/calendar.models';
+import {
+  ActivityModality,
+  CalendarEvent,
+  EventAccentType,
+} from '../../../core/models/calendar.models';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { dateKey } from '../../../core/utils/date.utils';
+
+interface ChipDisplay {
+  label: string;
+  type: EventAccentType;
+  isRecurring: boolean;
+  modality?: ActivityModality;
+}
+
+const HOLD_DURATION_MS = 580;
 
 @Component({
   selector: 'p3-month-grid',
@@ -19,12 +34,16 @@ import { dateKey } from '../../../core/utils/date.utils';
   styleUrl: './month-grid.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MonthGridComponent implements AfterViewInit {
+export class MonthGridComponent implements AfterViewInit, OnDestroy {
   readonly store = inject(CalendarStoreService);
 
   private readonly rowsRef = viewChild<ElementRef<HTMLDivElement>>('calendarRows');
   private readonly cursorRef = viewChild<ElementRef<HTMLDivElement>>('calTriCursor');
   private lastMonthKey = '';
+
+  readonly holdingDay = signal<number | null>(null);
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
+  private suppressNextClick = false;
 
   constructor() {
     effect(() => {
@@ -43,20 +62,70 @@ export class MonthGridComponent implements AfterViewInit {
     requestAnimationFrame(() => this.positionTriangleOnDay(this.store.activeDay(), true));
   }
 
+  ngOnDestroy(): void {
+    this.cancelHold();
+  }
+
   @HostListener('window:resize')
   onResize(): void {
     requestAnimationFrame(() => this.positionTriangleOnDay(this.store.activeDay(), true));
   }
 
+  @HostListener('window:pointerup')
+  onWindowPointerUp(): void {
+    this.cancelHold();
+  }
+
+  onDayPointerDown(event: PointerEvent, day: number): void {
+    if (event.button !== 0) return;
+    this.cancelHold();
+    this.holdingDay.set(day);
+    this.holdTimer = setTimeout(() => {
+      this.holdTimer = null;
+      this.holdingDay.set(null);
+      this.suppressNextClick = true;
+      this.store.selectDay(day);
+      this.store.openEventsManagerForDay(
+        dateKey(this.store.currentYear(), this.store.currentMonth(), day)
+      );
+      setTimeout(() => {
+        this.suppressNextClick = false;
+      }, 250);
+    }, HOLD_DURATION_MS);
+  }
+
+  cancelHold(): void {
+    if (this.holdTimer !== null) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
+    if (this.holdingDay() !== null) {
+      this.holdingDay.set(null);
+    }
+  }
+
+  onDayClick(day: number): void {
+    if (this.suppressNextClick) return;
+    this.store.selectDay(day);
+  }
+
   onDayDoubleClick(day: number): void {
+    this.cancelHold();
     this.store.selectDay(day);
     this.store.openEventModal({
       date: dateKey(this.store.currentYear(), this.store.currentMonth(), day),
     });
   }
 
-  getVisibleChips(ev: CalendarEvent): string[] {
-    const items = ev.agenda?.length ? ev.agenda.map((a) => a.title) : [ev.chip];
+  getVisibleChips(ev: CalendarEvent): ChipDisplay[] {
+    const items: ChipDisplay[] = ev.agenda?.length
+      ? ev.agenda.map((a) => ({
+          label: a.title,
+          type: a.eventType ?? ev.type,
+          isRecurring: Boolean(a.recurringId),
+          modality: a.modality,
+        }))
+      : [{ label: ev.chip, type: ev.type, isRecurring: false }];
     if (items.length <= 3) return items;
     return items.slice(0, 2);
   }

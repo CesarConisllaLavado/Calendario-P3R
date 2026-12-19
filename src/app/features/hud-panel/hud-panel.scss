@@ -332,6 +332,26 @@
   color: #ffffff;
   line-height: 1.2;
   text-shadow: 0 1px 3px rgba(2, 8, 40, 0.96), 0 2px 12px rgba(2, 10, 48, 0.9);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.timeline-mod-tag {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  background: rgba(254, 240, 71, 0.22);
+  color: var(--p3-yellow);
+  text-shadow: none;
+
+  &.is-virtual {
+    background: rgba(248, 68, 217, 0.26);
+    color: #ffb0ef;
+  }
 }
 
 .timeline-sub {
