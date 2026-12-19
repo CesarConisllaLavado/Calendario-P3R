@@ -34,6 +34,11 @@
   &.is-active {
     background: var(--p3-cyan);
     color: var(--p3-navy);
+
+    &.is-rec {
+      background: var(--p3-magenta);
+      color: #ffffff;
+    }
   }
 }
 
@@ -118,11 +123,47 @@
 
 .em-month {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   color: #64f4ff;
   margin-top: 2px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.em-rec-icon {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--p3-magenta);
+}
+
+.em-mod-pill {
+  flex: 0 0 auto;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  background: rgba(254, 240, 71, 0.16);
+  color: var(--p3-yellow);
+
+  &.is-virtual {
+    background: rgba(248, 68, 217, 0.2);
+    color: #ff9be9;
+  }
+}
+
+.em-dur-pill {
+  flex: 0 0 auto;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  background: rgba(58, 244, 253, 0.14);
+  color: #9bf7ff;
 }
 
 .em-info {
@@ -240,6 +281,13 @@
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.em-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .em-footer-hint {

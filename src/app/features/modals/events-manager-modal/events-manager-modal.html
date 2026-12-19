@@ -1,12 +1,23 @@
 <!-- Creado: 2026-12-14 08:46 -->
 <p3-modal
   [open]="store.eventsManagerOpen()"
-  title="Editar Eventos"
+  [title]="modalTitle()"
   [wide]="true"
   (closed)="store.closeModals()"
 >
   <div class="em-toolbar">
     <div class="em-scope-toggle" role="tablist" aria-label="Filtrar eventos">
+      @if (focusDayLabel(); as dayLabel) {
+        <button
+          class="em-scope-btn"
+          type="button"
+          role="tab"
+          [class.is-active]="scope() === 'day'"
+          (click)="scope.set('day')"
+        >
+          {{ dayLabel }}
+        </button>
+      }
       <button
         class="em-scope-btn"
         type="button"
@@ -14,7 +25,7 @@
         [class.is-active]="scope() === 'all'"
         (click)="scope.set('all')"
       >
-        Todos ({{ allRows().length }})
+        Eventos ({{ allRows().length }})
       </button>
       <button
         class="em-scope-btn"
@@ -25,75 +36,152 @@
       >
         Este mes
       </button>
+      <button
+        class="em-scope-btn is-rec"
+        type="button"
+        role="tab"
+        [class.is-active]="scope() === 'recurring'"
+        (click)="scope.set('recurring')"
+      >
+        Horario ({{ store.recurring().length }})
+      </button>
     </div>
 
     <input
       class="p3-input em-search"
       type="search"
-      placeholder="Buscar por título, aula o fecha..."
+      placeholder="Buscar por título, aula o día..."
       [ngModel]="query()"
       (ngModelChange)="query.set($event)"
     />
   </div>
 
   <div class="em-list" role="list">
-    @if (filteredRows().length > 0) {
-      @for (row of filteredRows(); track row.key) {
-        <div class="em-row" [class]="'em-row type-' + row.type" role="listitem">
-          <div class="em-date-col">
-            <span class="em-day">{{ row.dayNum }}</span>
-            <span class="em-month">{{ row.monthShort }}</span>
-          </div>
+    @if (scope() === 'recurring') {
+      @if (filteredRecurring().length > 0) {
+        @for (rec of filteredRecurring(); track rec.id) {
+          <div
+            [class]="'em-row type-' + rec.type"
+            [class.is-disabled]="!rec.enabled"
+            role="listitem"
+          >
+            <div class="em-date-col">
+              <span class="em-rec-icon">↻</span>
+              <span class="em-month">{{ formatWeekdays(rec.weekdays) }}</span>
+            </div>
 
-          <div class="em-info">
-            <div class="em-title-line">
-              <span class="em-time">{{ row.time }}</span>
-              <span class="em-title">{{ row.title }}</span>
-              @if (row.milestone) {
-                <span class="em-milestone" title="Hito clave">★ HITO</span>
+            <div class="em-info">
+              <div class="em-title-line">
+                <span class="em-time">{{ formatRecTimeSummary(rec) }}</span>
+                <span class="em-title">{{ rec.title }}</span>
+                <span class="em-mod-pill" [class.is-virtual]="rec.modality === 'virtual'">
+                  {{ rec.modality === 'virtual' ? 'VIRTUAL' : 'PRESENCIAL' }}
+                </span>
+                <span class="em-dur-pill">
+                  {{ formatDuration(rec.durationMode, rec.startDate, rec.endDate) }}
+                </span>
+              </div>
+              @if (rec.sub) {
+                <div class="em-sub">{{ rec.sub }}</div>
               }
             </div>
-            @if (row.sub) {
-              <div class="em-sub">{{ row.sub }}</div>
-            }
-          </div>
 
-          <div class="em-actions">
-            <button
-              class="em-btn-edit"
-              type="button"
-              title="Editar evento"
-              (click)="onEdit(row)"
-            >
-              ✎ Editar
-            </button>
-            <button
-              class="em-btn-del"
-              type="button"
-              title="Eliminar evento"
-              (click)="onRequestDelete(row)"
-            >
-              ✕
-            </button>
+            <div class="em-actions">
+              <button
+                class="em-btn-edit"
+                type="button"
+                title="Editar actividad de horario"
+                (click)="onEditRecurring(rec.id)"
+              >
+                ✎ Editar
+              </button>
+              <button
+                class="em-btn-del"
+                type="button"
+                title="Eliminar actividad de horario"
+                (click)="onDeleteRecurring(rec.id)"
+              >
+                ✕
+              </button>
+            </div>
           </div>
+        }
+      } @else {
+        <div class="em-empty">
+          <p>No hay actividades en tu horario todavía.</p>
         </div>
       }
     } @else {
-      <div class="em-empty">
-        <p>No hay eventos agendados que coincidan.</p>
-        <button class="cta-new-event" type="button" (click)="onAddNew()">
-          + Nuevo evento
-        </button>
-      </div>
+      @if (filteredRows().length > 0) {
+        @for (row of filteredRows(); track row.key) {
+          <div class="em-row" [class]="'em-row type-' + row.type" role="listitem">
+            <div class="em-date-col">
+              @if (row.recurringId) {
+                <span class="em-rec-icon">↻</span>
+                <span class="em-month">FIJO</span>
+              } @else {
+                <span class="em-day">{{ row.dayNum }}</span>
+                <span class="em-month">{{ row.monthShort }}</span>
+              }
+            </div>
+
+            <div class="em-info">
+              <div class="em-title-line">
+                <span class="em-time">{{ row.time }}</span>
+                <span class="em-title">{{ row.title }}</span>
+                @if (row.milestone) {
+                  <span class="em-milestone" title="Hito clave">★ HITO</span>
+                }
+                @if (row.modality) {
+                  <span class="em-mod-pill" [class.is-virtual]="row.modality === 'virtual'">
+                    {{ row.modality === 'virtual' ? 'VIRTUAL' : 'PRESENCIAL' }}
+                  </span>
+                }
+              </div>
+              @if (row.sub) {
+                <div class="em-sub">{{ row.sub }}</div>
+              }
+            </div>
+
+            <div class="em-actions">
+              <button
+                class="em-btn-edit"
+                type="button"
+                title="Editar actividad"
+                (click)="onEdit(row)"
+              >
+                ✎ Editar
+              </button>
+              <button
+                class="em-btn-del"
+                type="button"
+                title="Eliminar actividad"
+                (click)="onRequestDelete(row)"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="em-empty">
+          <p>No hay actividades agendadas para este filtro.</p>
+        </div>
+      }
     }
   </div>
 
   <div class="em-footer">
     <span class="em-footer-hint">
-      Usa <strong>✎ Editar</strong> para cambiar fecha/hora o <strong>✕</strong>&nbsp;para eliminar con confirmación.
+      Usa <strong>✎ Editar</strong> para modificar o <strong>✕</strong>&nbsp;para eliminar.
     </span>
-    <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">
-      Cerrar
-    </button>
+    <div class="em-footer-actions">
+      <button class="cta-new-event" type="button" (click)="onAddNew()">
+        + Agregar actividad
+      </button>
+      <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">
+        Cerrar
+      </button>
+    </div>
   </div>
 </p3-modal>

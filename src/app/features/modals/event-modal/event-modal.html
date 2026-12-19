@@ -4,6 +4,29 @@
   (closed)="store.closeModals()"
 >
   <form class="p3-form" (ngSubmit)="onSubmit()">
+    @if (!isEditingExisting()) {
+      <div class="ev-mode-toggle" role="tablist" aria-label="Tipo de actividad">
+        <button
+          class="ev-mode-btn"
+          type="button"
+          role="tab"
+          [class.is-active]="!isRecurring()"
+          (click)="isRecurring.set(false)"
+        >
+          Evento puntual
+        </button>
+        <button
+          class="ev-mode-btn is-rec"
+          type="button"
+          role="tab"
+          [class.is-active]="isRecurring()"
+          (click)="isRecurring.set(true)"
+        >
+          ↻ Horario
+        </button>
+      </div>
+    }
+
     <div class="p3-field">
       <label class="p3-label" for="evTitleInput">Título</label>
       <input
@@ -12,67 +35,245 @@
         type="text"
         name="title"
         [(ngModel)]="title"
-        placeholder="Ej. Parcial de Álgebra"
+        [placeholder]="isRecurring() ? 'Ej. Cálculo II / Turno de trabajo' : 'Ej. Parcial de Álgebra'"
         required
       />
     </div>
 
-    <div class="p3-form-row">
-      <div class="p3-field">
-        <label class="p3-label" for="evDateInput">Fecha</label>
-        <input
-          id="evDateInput"
-          class="p3-input"
-          type="date"
-          name="date"
-          [(ngModel)]="date"
-          required
-        />
+    @if (!isRecurring()) {
+      <div class="p3-form-row">
+        <div class="p3-field">
+          <label class="p3-label" for="evDateInput">Fecha</label>
+          <input
+            id="evDateInput"
+            class="p3-input"
+            type="date"
+            name="date"
+            [(ngModel)]="date"
+            required
+          />
+        </div>
+        <div class="p3-field">
+          <label class="p3-label" for="evTimeInput">Hora</label>
+          <input
+            id="evTimeInput"
+            class="p3-input"
+            type="time"
+            name="time"
+            [(ngModel)]="time"
+            required
+          />
+        </div>
       </div>
-      <div class="p3-field">
-        <label class="p3-label" for="evTimeInput">Hora</label>
-        <input
-          id="evTimeInput"
-          class="p3-input"
-          type="time"
-          name="time"
-          [(ngModel)]="time"
-          required
-        />
-      </div>
-    </div>
 
-    <div class="p3-form-row">
-      <div class="p3-field">
-        <label class="p3-label" for="evSubInput">Aula / Detalle</label>
-        <input
-          id="evSubInput"
-          class="p3-input"
-          type="text"
-          name="sub"
-          [(ngModel)]="sub"
-          placeholder="Ej. Aula 204"
-        />
+      <div class="p3-form-row">
+        <div class="p3-field">
+          <label class="p3-label" for="evSubInput">Aula / Detalle</label>
+          <input
+            id="evSubInput"
+            class="p3-input"
+            type="text"
+            name="sub"
+            [(ngModel)]="sub"
+            placeholder="Ej. Aula 204"
+          />
+        </div>
+        <div class="p3-field">
+          <label class="p3-label" for="evTypeInput">Color / Categoría</label>
+          <select id="evTypeInput" class="p3-select" name="type" [(ngModel)]="type">
+            <option value="cyan">Cian · Clase</option>
+            <option value="amber">Amarillo · Entrega</option>
+            <option value="crimson">Carmesí · Examen</option>
+            <option value="royal">Azul · Ensayo</option>
+          </select>
+        </div>
       </div>
-      <div class="p3-field">
-        <label class="p3-label" for="evTypeInput">Color / Categoría</label>
-        <select id="evTypeInput" class="p3-select" name="type" [(ngModel)]="type">
-          <option value="cyan">Cian · Clase</option>
-          <option value="amber">Amarillo · Entrega</option>
-          <option value="crimson">Carmesí · Examen</option>
-          <option value="royal">Azul · Ensayo</option>
-        </select>
-      </div>
-    </div>
 
-    <label class="p3-check-row">
-      <input type="checkbox" name="milestone" [(ngModel)]="milestone" />
-      <span>Marcar como hito clave (anillo dorado en calendario)</span>
-    </label>
+      <label class="p3-check-row">
+        <input type="checkbox" name="milestone" [(ngModel)]="milestone" />
+        <span>Marcar como hito clave (anillo dorado en calendario)</span>
+      </label>
+    } @else {
+      <div class="p3-form-row">
+        <div class="p3-field">
+          <label class="p3-label" for="evCatInput">Tipo</label>
+          <select id="evCatInput" class="p3-select" name="category" [(ngModel)]="category">
+            <option value="clase">Clase / Curso</option>
+            <option value="trabajo">Trabajo / Turno</option>
+            <option value="otro">Otra rutina</option>
+          </select>
+        </div>
+        <div class="p3-field">
+          <label class="p3-label">Modalidad</label>
+          <div class="ev-modality-group">
+            <button
+              class="ev-mod-btn"
+              type="button"
+              [class.is-active]="modality === 'presencial'"
+              (click)="modality = 'presencial'"
+            >
+              Presencial
+            </button>
+            <button
+              class="ev-mod-btn is-virtual"
+              type="button"
+              [class.is-active]="modality === 'virtual'"
+              (click)="modality = 'virtual'"
+            >
+              Virtual
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p3-field">
+        <div class="ev-label-row">
+          <label class="p3-label">Días y horarios</label>
+          <button class="ev-add-slot-btn" type="button" (click)="addSlot()">
+            + Otro horario
+          </button>
+        </div>
+
+        <div class="ev-slots-list">
+          @for (slot of slots(); track $index) {
+            <div class="ev-slot-row">
+              <select
+                class="p3-select ev-slot-day"
+                [name]="'slotDay_' + $index"
+                [ngModel]="slot.weekday"
+                (ngModelChange)="updateSlotWeekday($index, $event)"
+                aria-label="Día de la semana"
+              >
+                @for (abbr of weekdayLabels; track $index) {
+                  <option [ngValue]="$index">{{ abbr }}</option>
+                }
+              </select>
+
+              <input
+                class="p3-input ev-slot-time"
+                type="time"
+                [name]="'slotStart_' + $index"
+                [ngModel]="slot.time"
+                (ngModelChange)="updateSlotTime($index, 'time', $event)"
+                aria-label="Hora inicio"
+                required
+              />
+
+              <span class="ev-slot-sep">–</span>
+
+              <input
+                class="p3-input ev-slot-time"
+                type="time"
+                [name]="'slotEnd_' + $index"
+                [ngModel]="slot.endTime || ''"
+                (ngModelChange)="updateSlotTime($index, 'endTime', $event)"
+                aria-label="Hora fin"
+              />
+
+              @if (slots().length > 1) {
+                <button
+                  class="ev-slot-del"
+                  type="button"
+                  title="Quitar horario"
+                  (click)="removeSlot($index)"
+                >
+                  ✕
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="p3-field">
+        <div class="ev-label-row">
+          <label class="p3-label">Vigencia</label>
+          @if (durationMode() === 'semester') {
+            <span class="ev-label-meta">{{ store.semesterMetrics().rangeLabel }}</span>
+          }
+        </div>
+        <div class="ev-duration-group" role="radiogroup" aria-label="Duración de la actividad">
+          <button
+            class="ev-dur-btn"
+            type="button"
+            [class.is-active]="durationMode() === 'forever'"
+            (click)="durationMode.set('forever')"
+          >
+            Para siempre
+          </button>
+          <button
+            class="ev-dur-btn"
+            type="button"
+            [class.is-active]="durationMode() === 'semester'"
+            (click)="durationMode.set('semester')"
+          >
+            Semestre
+          </button>
+          <button
+            class="ev-dur-btn"
+            type="button"
+            [class.is-active]="durationMode() === 'range'"
+            (click)="durationMode.set('range')"
+          >
+            Elegir fechas
+          </button>
+        </div>
+      </div>
+
+      @if (durationMode() === 'range') {
+        <div class="p3-form-row">
+          <div class="p3-field">
+            <label class="p3-label" for="evRecStartDate">Desde</label>
+            <input
+              id="evRecStartDate"
+              class="p3-input"
+              type="date"
+              name="startDate"
+              [(ngModel)]="startDate"
+            />
+          </div>
+          <div class="p3-field">
+            <label class="p3-label" for="evRecEndDate">Hasta (opcional)</label>
+            <input
+              id="evRecEndDate"
+              class="p3-input"
+              type="date"
+              name="endDate"
+              [(ngModel)]="endDate"
+            />
+          </div>
+        </div>
+      }
+
+      <div class="p3-form-row">
+        <div class="p3-field">
+          <label class="p3-label" for="evRecSubInput">Aula / Enlace / Lugar</label>
+          <input
+            id="evRecSubInput"
+            class="p3-input"
+            type="text"
+            name="sub"
+            [(ngModel)]="sub"
+            [placeholder]="modality === 'virtual' ? 'Ej. Zoom · Sala 2' : 'Ej. Auditorio B / Oficina'"
+          />
+        </div>
+        <div class="p3-field">
+          <label class="p3-label" for="evRecTypeInput">Color</label>
+          <select id="evRecTypeInput" class="p3-select" name="type" [(ngModel)]="type">
+            <option value="cyan">Cian · Clase</option>
+            <option value="amber">Amarillo · Trabajo</option>
+            <option value="crimson">Carmesí · Prioridad</option>
+            <option value="royal">Azul · Curso virtual</option>
+          </select>
+        </div>
+      </div>
+    }
 
     <div class="p3-modal-actions">
       <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">Cancelar</button>
-      <button class="cta-new-event" type="submit">Guardar evento</button>
+      <button class="cta-new-event" type="submit" [disabled]="isRecurring() && slots().length === 0">
+        {{ isRecurring() ? 'Guardar horario' : 'Guardar evento' }}
+      </button>
     </div>
   </form>
 </p3-modal>
