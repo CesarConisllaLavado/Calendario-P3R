@@ -3,6 +3,7 @@ import {
   AppSettings,
   EventsMap,
   NavView,
+  RecurringActivity,
   Subject,
 } from '../models/calendar.models';
 
@@ -58,6 +59,7 @@ export const WEEKDAYS_ABBR: readonly string[] = [
 
 export const NAV_ITEMS: readonly { id: NavView; label: string }[] = [
   { id: 'calendario', label: 'Calendario' },
+  { id: 'horario', label: 'Horario' },
   { id: 'materias', label: 'Mis materias' },
   { id: 'pendientes', label: 'Pendientes' },
   { id: 'semestre', label: 'Semestre' },
@@ -75,6 +77,7 @@ export const DEFAULT_API_URL = 'https://p3-r-calendario-backend.vercel.app';
 
 export const STORAGE_KEYS = {
   events: 'p3cal_events_v1',
+  recurring: 'p3cal_recurring_v1',
   subjects: 'p3cal_subjects_v1',
   tasks: 'p3cal_tasks_v1',
   settings: 'p3cal_settings_v1',
@@ -149,6 +152,61 @@ export const DEFAULT_EVENTS: EventsMap = {
     ],
   },
 };
+
+export const DEFAULT_RECURRING: RecurringActivity[] = [
+  {
+    id: 'rec-calc',
+    title: 'Cálculo II',
+    category: 'clase',
+    modality: 'presencial',
+    weekdays: [0, 2], // Lun, Mié
+    time: '08:00',
+    endTime: '10:00',
+    sub: 'Auditorio B · Presencial',
+    type: 'crimson',
+    enabled: true,
+    durationMode: 'semester',
+  },
+  {
+    id: 'rec-alg',
+    title: 'Álgebra Lineal',
+    category: 'clase',
+    modality: 'presencial',
+    weekdays: [1, 3], // Mar, Jue
+    time: '09:00',
+    endTime: '11:00',
+    sub: 'Aula 204 · Presencial',
+    type: 'cyan',
+    enabled: true,
+    durationMode: 'semester',
+  },
+  {
+    id: 'rec-work',
+    title: 'Turno de trabajo',
+    category: 'trabajo',
+    modality: 'presencial',
+    weekdays: [0, 2, 4], // Lun, Mié, Vie
+    time: '15:00',
+    endTime: '19:00',
+    sub: 'Oficina Central · Presencial',
+    type: 'amber',
+    enabled: true,
+    durationMode: 'forever',
+  },
+  {
+    id: 'rec-virtual',
+    title: 'Inglés Técnico',
+    category: 'clase',
+    modality: 'virtual',
+    weekdays: [1, 4], // Mar, Vie
+    time: '18:00',
+    endTime: '19:30',
+    sub: 'Zoom · Curso virtual',
+    type: 'royal',
+    enabled: true,
+    durationMode: 'semester',
+  },
+];
 
 export const DEFAULT_SUBJECTS: Subject[] = [
   {

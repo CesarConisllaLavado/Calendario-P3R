@@ -1,7 +1,11 @@
 export type AccentType = 'cyan' | 'crimson' | 'amber' | 'royal' | 'magenta';
 export type EventAccentType = 'cyan' | 'crimson' | 'amber' | 'royal';
-export type NavView = 'calendario' | 'materias' | 'pendientes' | 'semestre';
+export type NavView = 'calendario' | 'horario' | 'materias' | 'pendientes' | 'semestre';
 export type CalendarMode = 'mes' | 'semana';
+export type CalendarLayer = 'all' | 'events' | 'recurring';
+export type RecurringCategory = 'clase' | 'trabajo' | 'otro';
+export type ActivityModality = 'presencial' | 'virtual';
+export type RecurringDurationMode = 'forever' | 'semester' | 'range';
 export type TaskFilter = 'all' | 'exam' | 'delivery' | 'done';
 export type TaskKind = 'exam' | 'delivery';
 export type SyncMode = 'ok' | 'offline' | 'error';
@@ -29,6 +33,48 @@ export interface AgendaItem {
   time: string;
   title: string;
   sub: string;
+  endTime?: string;
+  recurringId?: string;
+  category?: RecurringCategory;
+  modality?: ActivityModality;
+  eventType?: EventAccentType;
+  eventIdx?: number;
+}
+
+export interface RecurringTimeSlot {
+  weekday: number;
+  time: string;
+  endTime?: string;
+}
+
+export interface RecurringActivity {
+  id: string;
+  title: string;
+  category: RecurringCategory;
+  modality: ActivityModality;
+  weekdays: number[];
+  time: string;
+  endTime?: string;
+  slots?: RecurringTimeSlot[];
+  sub: string;
+  type: EventAccentType;
+  enabled: boolean;
+  durationMode?: RecurringDurationMode;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface OverlayNotification {
+  id: string;
+  title: string;
+  sub: string;
+  time: string;
+  leadLabel: string;
+  leadMinutes: number;
+  kindLabel: string;
+  modality?: ActivityModality;
+  accent: 'cyan' | 'amber' | 'crimson' | 'magenta';
+  createdAt: number;
 }
 
 export interface CalendarEvent {
@@ -82,6 +128,7 @@ export interface SyncStatus {
 
 export interface CalendarStatePayload {
   events: EventsMap;
+  recurring?: RecurringActivity[];
   subjects: Subject[];
   tasks: AcademicTask[];
   settings: AppSettings;
@@ -97,9 +144,19 @@ export interface EventModalPrefill {
   title?: string;
   date?: string;
   time?: string;
+  endTime?: string;
   sub?: string;
   type?: EventAccentType;
   milestone?: boolean;
+  isRecurring?: boolean;
+  recurringId?: string;
+  category?: RecurringCategory;
+  modality?: ActivityModality;
+  weekdays?: number[];
+  slots?: RecurringTimeSlot[];
+  durationMode?: RecurringDurationMode;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface EditingEventRef {

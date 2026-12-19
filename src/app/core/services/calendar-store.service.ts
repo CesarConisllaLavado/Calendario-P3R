@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   ACCENT_COLOR_MAP,
   DEFAULT_EVENTS,
+  DEFAULT_RECURRING,
   DEFAULT_SETTINGS,
   DEFAULT_SUBJECTS,
   DEFAULT_TASKS,
@@ -13,8 +14,12 @@ import {
 import {
   AcademicTask,
   AccentType,
+  ActivityModality,
+  AgendaItem,
   AppSettings,
   AuthModalTab,
+  CalendarEvent,
+  CalendarLayer,
   CalendarMode,
   CalendarStatePayload,
   EditingEventRef,
@@ -22,6 +27,10 @@ import {
   EventModalPrefill,
   EventsMap,
   NavView,
+  RecurringActivity,
+  RecurringCategory,
+  RecurringDurationMode,
+  RecurringTimeSlot,
   SemesterMilestone,
   SemesterWeekTile,
   Subject,
@@ -48,6 +57,7 @@ export class CalendarStoreService {
 
   readonly settings = signal<AppSettings>(this.loadSettings());
   readonly events = signal<EventsMap>(this.loadEvents());
+  readonly recurring = signal<RecurringActivity[]>(this.loadRecurring());
   readonly subjects = signal<Subject[]>(this.loadSubjects());
   readonly tasks = signal<AcademicTask[]>(this.loadTasks());
 
@@ -77,12 +87,14 @@ export class CalendarStoreService {
   readonly hoveredDay = signal<number | null>(null);
   readonly currentView = signal<NavView>('calendario');
   readonly calMode = signal<CalendarMode>('mes');
+  readonly calLayer = signal<CalendarLayer>('events');
   readonly taskFilter = signal<TaskFilter>('all');
   readonly appScale = signal<number>(1);
 
   readonly eventModalOpen = signal<boolean>(false);
   readonly eventModalPrefill = signal<EventModalPrefill | null>(null);
   readonly editingEventRef = signal<EditingEventRef | null>(null);
+  readonly editingRecurringId = signal<string | null>(null);
 
   readonly subjectModalOpen = signal<boolean>(false);
   readonly editingSubjectIdx = signal<number | null>(null);
@@ -93,6 +105,7 @@ export class CalendarStoreService {
   readonly onboardingModalOpen = signal<boolean>(false);
   readonly resetModalOpen = signal<boolean>(false);
   readonly eventsManagerOpen = signal<boolean>(false);
+  readonly eventsManagerFocusDate = signal<string | null>(null);
   readonly pendingDeleteEvent = signal<{
     iso: string;
     idx: number;
@@ -109,22 +122,27 @@ export class CalendarStoreService {
 
   readonly watermarkText = computed(() => {
     const view = this.currentView();
+    if (view === 'horario') return 'HORARIO';
     if (view === 'materias') return 'MATERIAS';
     if (view === 'pendientes') return 'PENDIENTES';
     if (view === 'semestre') return 'SEMESTRE';
     return this.currentMonthName();
   });
 
-  readonly monthWeeks = computed(() =>
-    getMonthWeeks(
-      this.currentYear(),
-      this.currentMonth(),
+  readonly monthWeeks = computed(() => {
+    const year = this.currentYear();
+    const month = this.currentMonth();
+    const layer = this.calLayer();
+    const resolvedMap = this.buildResolvedMonthEvents(year, month, layer);
+    return getMonthWeeks(
+      year,
+      month,
       this.today(),
       this.semesterStartDate(),
       this.totalWeeks(),
-      this.events()
-    ).filter((w) => !w.allOutside)
-  );
+      resolvedMap
+    ).filter((w) => !w.allOutside);
+  });
 
   readonly activeDateIso = computed(() =>
     dateKey(this.currentYear(), this.currentMonth(), this.activeDay())
@@ -144,7 +162,14 @@ export class CalendarStoreService {
     );
   });
 
-  readonly activeDayEvent = computed(() => this.events()[this.activeDateIso()] ?? null);
+  readonly activeDayEvent = computed(() =>
+    this.getResolvedDayEvent(
+      this.currentYear(),
+      this.currentMonth(),
+      this.activeDay(),
+      this.calLayer()
+    )
+  );
 
   readonly upcomingForActiveDay = computed<UpcomingItem[]>(() => {
     const current = new Date(this.currentYear(), this.currentMonth() - 1, this.activeDay());
@@ -304,6 +329,19 @@ export class CalendarStoreService {
     return deepClone(DEFAULT_EVENTS);
   }
 
+  private loadRecurring(): RecurringActivity[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.recurring);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) return parsed as RecurringActivity[];
+      }
+    } catch {
+      return deepClone(DEFAULT_RECURRING);
+    }
+    return deepClone(DEFAULT_RECURRING);
+  }
+
   private loadSubjects(): Subject[] {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.subjects);
@@ -333,6 +371,7 @@ export class CalendarStoreService {
   private getStatePayload(): CalendarStatePayload {
     return {
       events: this.events(),
+      recurring: this.recurring(),
       subjects: this.subjects(),
       tasks: this.tasks(),
       settings: this.settings(),
@@ -342,6 +381,7 @@ export class CalendarStoreService {
   private persistLocalOnly(): void {
     try {
       localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(this.events()));
+      localStorage.setItem(STORAGE_KEYS.recurring, JSON.stringify(this.recurring()));
       localStorage.setItem(STORAGE_KEYS.subjects, JSON.stringify(this.subjects()));
       localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(this.tasks()));
       localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(this.settings()));
@@ -362,6 +402,9 @@ export class CalendarStoreService {
     if (data.initialized) {
       if (data.events && typeof data.events === 'object') {
         this.events.set(data.events);
+      }
+      if (Array.isArray(data.recurring)) {
+        this.recurring.set(data.recurring);
       }
       if (Array.isArray(data.subjects)) {
         this.subjects.set(data.subjects);
@@ -515,6 +558,121 @@ export class CalendarStoreService {
     this.calMode.set(mode);
   }
 
+  setCalLayer(layer: CalendarLayer): void {
+    this.calLayer.set(layer);
+  }
+
+  readonly semesterDateBounds = computed(() => {
+    const start = this.semesterStartDate();
+    const total = this.totalWeeks();
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + total * 7 - 1);
+    return {
+      startIso: dateKey(start.getFullYear(), start.getMonth() + 1, start.getDate()),
+      endIso: dateKey(end.getFullYear(), end.getMonth() + 1, end.getDate()),
+    };
+  });
+
+  isRecurringActiveOnDate(rec: RecurringActivity, iso: string): boolean {
+    if (!rec.enabled) return false;
+    const mode = rec.durationMode ?? 'forever';
+    if (mode === 'forever') return true;
+    if (mode === 'semester') {
+      const { startIso, endIso } = this.semesterDateBounds();
+      return iso >= startIso && iso <= endIso;
+    }
+    if (rec.startDate && iso < rec.startDate) return false;
+    if (rec.endDate && iso > rec.endDate) return false;
+    return true;
+  }
+
+  getRecurringSlots(rec: RecurringActivity): RecurringTimeSlot[] {
+    if (Array.isArray(rec.slots) && rec.slots.length > 0) {
+      return rec.slots;
+    }
+    return (rec.weekdays || []).map((w) => ({
+      weekday: w,
+      time: rec.time || '09:00',
+      endTime: rec.endTime,
+    }));
+  }
+
+  getResolvedDayEvent(
+    year: number,
+    month: number,
+    day: number,
+    layer: CalendarLayer = this.calLayer()
+  ): CalendarEvent | null {
+    const iso = dateKey(year, month, day);
+    const weekday = getWeekdayIndex(year, month, day);
+    const punctual = layer === 'recurring' ? null : (this.events()[iso] ?? null);
+    const recurringEntries: { rec: RecurringActivity; slot: RecurringTimeSlot }[] = [];
+
+    if (layer !== 'events') {
+      this.recurring().forEach((r) => {
+        if (!this.isRecurringActiveOnDate(r, iso)) return;
+        this.getRecurringSlots(r).forEach((slot) => {
+          if (slot.weekday === weekday) {
+            recurringEntries.push({ rec: r, slot });
+          }
+        });
+      });
+    }
+
+    if (!punctual && recurringEntries.length === 0) return null;
+
+    const mergedAgenda: AgendaItem[] = [];
+    if (punctual?.agenda) {
+      punctual.agenda.forEach((item, idx) => {
+        mergedAgenda.push({
+          ...item,
+          eventType: punctual.type,
+          eventIdx: idx,
+        });
+      });
+    }
+
+    recurringEntries.forEach(({ rec, slot }) => {
+      mergedAgenda.push({
+        time: slot.time,
+        endTime: slot.endTime,
+        title: rec.title,
+        sub: rec.sub,
+        recurringId: rec.id,
+        category: rec.category,
+        modality: rec.modality,
+        eventType: rec.type,
+      });
+    });
+
+    mergedAgenda.sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+    const first = mergedAgenda[0];
+
+    return {
+      chip: punctual && layer === 'events' ? punctual.chip : (first?.title ?? punctual?.chip ?? ''),
+      type: punctual && layer === 'events' ? punctual.type : (first?.eventType ?? punctual?.type ?? 'cyan'),
+      milestone: punctual?.milestone,
+      meta: punctual?.meta,
+      agenda: mergedAgenda,
+    };
+  }
+
+  private buildResolvedMonthEvents(
+    year: number,
+    month: number,
+    layer: CalendarLayer
+  ): EventsMap {
+    if (layer === 'events') return this.events();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const out: EventsMap = {};
+    for (let d = 1; d <= daysInMonth; d++) {
+      const resolved = this.getResolvedDayEvent(year, month, d, layer);
+      if (resolved) {
+        out[dateKey(year, month, d)] = resolved;
+      }
+    }
+    return out;
+  }
+
   setTaskFilter(filter: TaskFilter): void {
     this.taskFilter.set(filter);
   }
@@ -576,21 +734,169 @@ export class CalendarStoreService {
 
   openEventsManager(): void {
     this.closeModals();
+    this.eventsManagerFocusDate.set(null);
+    this.eventsManagerOpen.set(true);
+  }
+
+  openEventsManagerForDay(iso: string): void {
+    this.closeModals();
+    this.eventsManagerFocusDate.set(iso);
     this.eventsManagerOpen.set(true);
   }
 
   openEventModal(prefill: EventModalPrefill = {}): void {
     this.eventsManagerOpen.set(false);
     this.editingEventRef.set(null);
+    this.editingRecurringId.set(null);
+    const defaultRecurring =
+      prefill.isRecurring !== undefined ? prefill.isRecurring : this.calLayer() === 'recurring';
+    const targetDate =
+      prefill.date || dateKey(this.currentYear(), this.currentMonth(), this.selectedDay());
+    const [y, m, d] = targetDate.split('-').map(Number);
+    const defaultWeekday = getWeekdayIndex(y || this.currentYear(), m || this.currentMonth(), d || this.selectedDay());
+
+    const initialWeekdays = prefill.weekdays?.length ? [...prefill.weekdays] : [defaultWeekday];
+    const initialSlots: RecurringTimeSlot[] = prefill.slots?.length
+      ? prefill.slots.map((s) => ({ ...s }))
+      : initialWeekdays.map((w) => ({
+          weekday: w,
+          time: prefill.time || '09:00',
+          endTime: prefill.endTime || '10:30',
+        }));
+
     this.eventModalPrefill.set({
       title: prefill.title || '',
-      date: prefill.date || dateKey(this.currentYear(), this.currentMonth(), this.selectedDay()),
+      date: targetDate,
       time: prefill.time || '09:00',
+      endTime: prefill.endTime || '10:30',
       sub: prefill.sub || '',
       type: prefill.type || 'cyan',
       milestone: Boolean(prefill.milestone),
+      isRecurring: defaultRecurring,
+      category: prefill.category || 'clase',
+      modality: prefill.modality || 'presencial',
+      weekdays: initialWeekdays,
+      slots: initialSlots,
+      durationMode: prefill.durationMode || 'forever',
+      startDate: prefill.startDate || targetDate,
+      endDate: prefill.endDate || this.semesterDateBounds().endIso,
     });
     this.eventModalOpen.set(true);
+  }
+
+  editRecurringActivity(id: string): void {
+    const rec = this.recurring().find((r) => r.id === id);
+    if (!rec) return;
+
+    this.eventsManagerOpen.set(false);
+    this.editingEventRef.set(null);
+    this.editingRecurringId.set(rec.id);
+    const resolvedSlots = this.getRecurringSlots(rec).map((s) => ({ ...s }));
+    this.eventModalPrefill.set({
+      title: rec.title,
+      date: dateKey(this.currentYear(), this.currentMonth(), this.selectedDay()),
+      time: resolvedSlots[0]?.time || rec.time,
+      endTime: resolvedSlots[0]?.endTime || rec.endTime || '',
+      sub: rec.sub,
+      type: rec.type,
+      milestone: false,
+      isRecurring: true,
+      recurringId: rec.id,
+      category: rec.category,
+      modality: rec.modality,
+      weekdays: Array.from(new Set(resolvedSlots.map((s) => s.weekday))),
+      slots: resolvedSlots,
+      durationMode: rec.durationMode ?? 'forever',
+      startDate: rec.startDate || this.semesterDateBounds().startIso,
+      endDate: rec.endDate || '',
+    });
+    this.eventModalOpen.set(true);
+  }
+
+  saveRecurringActivity(form: {
+    title: string;
+    category: RecurringCategory;
+    modality: ActivityModality;
+    weekdays?: number[];
+    time?: string;
+    endTime?: string;
+    slots?: RecurringTimeSlot[];
+    sub: string;
+    type: EventAccentType;
+    durationMode?: RecurringDurationMode;
+    startDate?: string;
+    endDate?: string;
+  }): void {
+    const title = form.title.trim();
+    const cleanSlots: RecurringTimeSlot[] = (
+      form.slots?.length
+        ? form.slots
+        : (form.weekdays || []).map((w) => ({
+            weekday: w,
+            time: form.time || '09:00',
+            endTime: form.endTime?.trim() || undefined,
+          }))
+    )
+      .filter((s) => s.weekday >= 0 && s.weekday <= 6 && Boolean(s.time))
+      .map((s) => ({
+        weekday: s.weekday,
+        time: s.time,
+        endTime: s.endTime?.trim() || undefined,
+      }))
+      .sort((a, b) => a.weekday - b.weekday || a.time.localeCompare(b.time));
+
+    if (!title || cleanSlots.length === 0) return;
+
+    const weekdays = Array.from(new Set(cleanSlots.map((s) => s.weekday))).sort((a, b) => a - b);
+    const editId = this.editingRecurringId();
+    const cleanSub =
+      form.sub.trim() ||
+      (form.modality === 'virtual' ? 'Curso virtual' : form.category === 'trabajo' ? 'Jornada laboral' : 'Presencial');
+    const durationMode: RecurringDurationMode = form.durationMode || 'forever';
+    const startDate = durationMode === 'range' ? (form.startDate?.trim() || undefined) : undefined;
+    const endDate = durationMode === 'range' ? (form.endDate?.trim() || undefined) : undefined;
+
+    const payload: RecurringActivity = {
+      id: editId || `rec-${Date.now()}`,
+      title,
+      category: form.category || 'clase',
+      modality: form.modality || 'presencial',
+      weekdays,
+      time: cleanSlots[0].time,
+      endTime: cleanSlots[0].endTime,
+      slots: cleanSlots,
+      sub: cleanSub,
+      type: form.type || 'cyan',
+      enabled: true,
+      durationMode,
+      startDate,
+      endDate,
+    };
+
+    if (editId) {
+      this.recurring.update((list) => list.map((r) => (r.id === editId ? { ...r, ...payload } : r)));
+    } else {
+      this.recurring.update((list) => [...list, payload]);
+    }
+
+    if (this.calLayer() === 'events') {
+      this.calLayer.set('recurring');
+    }
+
+    this.persistAll();
+    this.closeModals();
+  }
+
+  deleteRecurringActivity(id: string): void {
+    this.recurring.update((list) => list.filter((r) => r.id !== id));
+    this.persistAll();
+  }
+
+  toggleRecurringActivity(id: string): void {
+    this.recurring.update((list) =>
+      list.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r))
+    );
+    this.persistAll();
   }
 
   editEventItem(iso: string, idx: number): void {
@@ -823,6 +1129,7 @@ export class CalendarStoreService {
 
   confirmResetCalendar(): void {
     this.events.set({});
+    this.recurring.set([]);
     this.subjects.set([]);
     this.tasks.set([]);
     this.settings.update((s) => ({ ...s, useRealToday: true }));
@@ -833,6 +1140,7 @@ export class CalendarStoreService {
 
   restoreDemoData(): void {
     this.events.set(deepClone(DEFAULT_EVENTS));
+    this.recurring.set(deepClone(DEFAULT_RECURRING));
     this.subjects.set(deepClone(DEFAULT_SUBJECTS));
     this.tasks.set(deepClone(DEFAULT_TASKS));
     this.settings.set({ ...DEFAULT_SETTINGS });
@@ -862,8 +1170,10 @@ export class CalendarStoreService {
     this.onboardingModalOpen.set(false);
     this.resetModalOpen.set(false);
     this.eventsManagerOpen.set(false);
+    this.eventsManagerFocusDate.set(null);
     this.pendingDeleteEvent.set(null);
     this.editingEventRef.set(null);
+    this.editingRecurringId.set(null);
     this.editingSubjectIdx.set(null);
   }
 }
