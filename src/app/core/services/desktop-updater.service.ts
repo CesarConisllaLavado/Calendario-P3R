@@ -38,8 +38,18 @@ export class DesktopUpdaterService {
     const params = new URLSearchParams(window.location.search);
     if (params.get('previewUpdate') === '1') {
       this.isPreviewMode = true;
-      this.version.set('1.1.0');
-      this.notes.set('Mejoras de rendimiento y sincronización automática.');
+      this.version.set('1.4.0');
+      this.notes.set(
+        [
+          '## Novedades y correcciones',
+          '- **Eventos apilados por día:** la vista mensual ahora muestra hasta 3 eventos apilados por celda y un indicador `+N más` cuando hay eventos adicionales.',
+          '- **Panel derecho (HUD):** el contador de próximo hito se oculta automáticamente cuando no hay eventos futuros.',
+          '- **Experiencia de escritorio (Windows):** se desactivó el menú contextual del navegador en la aplicación Tauri.',
+          '',
+          '## Instalación y actualización',
+          '- **Primera instalación:** descarga el instalador desde Assets.',
+        ].join('\n')
+      );
       this.status.set('available');
       return;
     }
@@ -123,6 +133,9 @@ export class DesktopUpdaterService {
   }
 
   dismiss(): void {
+    if (this.status() === 'downloading' || this.status() === 'installing') {
+      return;
+    }
     this.dismissed.set(true);
   }
 }

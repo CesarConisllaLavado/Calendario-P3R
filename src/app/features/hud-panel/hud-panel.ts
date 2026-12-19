@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { AgendaItem } from '../../core/models/calendar.models';
 import { CalendarStoreService } from '../../core/services/calendar-store.service';
 import { ClockService } from '../../core/services/clock.service';
 import { P3ProgressBarComponent } from '../../shared/components/p3-progress-bar/p3-progress-bar';
@@ -20,7 +21,9 @@ export class HudPanelComponent {
   readonly eventSummary = computed(() => {
     const count = this.agendaItems().length;
     if (count === 0) return 'Día libre';
-    return count === 1 ? '1 evento' : `${count} eventos`;
+    const noun = this.store.calLayer() === 'recurring' ? 'actividad' : 'evento';
+    const plural = this.store.calLayer() === 'recurring' ? 'actividades' : 'eventos';
+    return count === 1 ? `1 ${noun}` : `${count} ${plural}`;
   });
 
   readonly isLongWeekday = computed(() => this.store.activeDayWeekday().length >= 9);
@@ -31,5 +34,21 @@ export class HudPanelComponent {
     if (!this.store.isActiveDayRealToday()) return false;
     const eventHour = parseInt(String(timeStr).split(':')[0], 10);
     return !Number.isNaN(eventHour) && eventHour === this.clock.snapshot().hours;
+  }
+
+  onEditAgendaItem(item: AgendaItem, fallbackIdx: number): void {
+    if (item.recurringId) {
+      this.store.editRecurringActivity(item.recurringId);
+      return;
+    }
+    this.store.editEventItem(this.store.activeDateIso(), item.eventIdx ?? fallbackIdx);
+  }
+
+  onDeleteAgendaItem(item: AgendaItem, fallbackIdx: number): void {
+    if (item.recurringId) {
+      this.store.deleteRecurringActivity(item.recurringId);
+      return;
+    }
+    this.store.requestDeleteEventItem(this.store.activeDateIso(), item.eventIdx ?? fallbackIdx);
   }
 }

@@ -17,10 +17,12 @@ import { OnboardingModalComponent } from './features/modals/onboarding-modal/onb
 import { ResetModalComponent } from './features/modals/reset-modal/reset-modal';
 import { SettingsModalComponent } from './features/modals/settings-modal/settings-modal';
 import { SubjectModalComponent } from './features/modals/subject-modal/subject-modal';
+import { ScheduleViewComponent } from './features/schedule/schedule-view';
 import { SemesterViewComponent } from './features/semester/semester-view';
 import { SidebarComponent } from './features/sidebar/sidebar';
 import { SubjectsViewComponent } from './features/subjects/subjects-view';
 import { TasksViewComponent } from './features/tasks/tasks-view';
+import { NotificationOverlayComponent } from './shared/components/notification-overlay/notification-overlay';
 import { UpdateBannerComponent } from './shared/components/update-banner/update-banner';
 
 @Component({
@@ -30,6 +32,7 @@ import { UpdateBannerComponent } from './shared/components/update-banner/update-
     SidebarComponent,
     HudPanelComponent,
     CalendarViewComponent,
+    ScheduleViewComponent,
     SubjectsViewComponent,
     TasksViewComponent,
     SemesterViewComponent,
@@ -42,6 +45,7 @@ import { UpdateBannerComponent } from './shared/components/update-banner/update-
     OnboardingModalComponent,
     ResetModalComponent,
     UpdateBannerComponent,
+    NotificationOverlayComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',

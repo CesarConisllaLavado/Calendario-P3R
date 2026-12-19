@@ -7,11 +7,14 @@
 
   <p3-sidebar />
 
-  <main class="workspace-main">
+  <main class="workspace-main" [class.is-wide-view]="store.currentView() === 'horario'">
     <div class="views-stage">
       @switch (store.currentView()) {
         @case ('calendario') {
           <p3-calendar-view />
+        }
+        @case ('horario') {
+          <p3-schedule-view />
         }
         @case ('materias') {
           <p3-subjects-view />
@@ -25,7 +28,9 @@
       }
     </div>
 
-    <p3-hud-panel />
+    @if (store.currentView() !== 'horario') {
+      <p3-hud-panel />
+    }
   </main>
 </div>
 
@@ -38,3 +43,4 @@
 <p3-reset-modal />
 <p3-delete-confirm-modal />
 <p3-update-banner />
+<p3-notification-overlay />

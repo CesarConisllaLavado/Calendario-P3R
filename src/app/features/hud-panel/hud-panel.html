@@ -67,23 +67,30 @@
             <div class="timeline-item" [class.is-current-hour]="isCurrentHourItem(item.time)">
               <div class="timeline-time">{{ item.time }}</div>
               <div>
-                <div class="timeline-title">{{ item.title }}</div>
+                <div class="timeline-title">
+                  {{ item.title }}
+                  @if (item.modality) {
+                    <span class="timeline-mod-tag" [class.is-virtual]="item.modality === 'virtual'">
+                      {{ item.modality === 'virtual' ? 'VIRTUAL' : 'PRES.' }}
+                    </span>
+                  }
+                </div>
                 <div class="timeline-sub">{{ item.sub }}</div>
               </div>
               <div class="timeline-actions">
                 <button
                   class="micro-icon-btn"
                   type="button"
-                  title="Editar evento"
-                  (click)="store.editEventItem(store.activeDateIso(), $index)"
+                  title="Editar actividad"
+                  (click)="onEditAgendaItem(item, $index)"
                 >
                   ✎
                 </button>
                 <button
                   class="micro-icon-btn is-danger"
                   type="button"
-                  title="Eliminar evento"
-                  (click)="store.requestDeleteEventItem(store.activeDateIso(), $index)"
+                  title="Eliminar actividad"
+                  (click)="onDeleteAgendaItem(item, $index)"
                 >
                   ✕
                 </button>

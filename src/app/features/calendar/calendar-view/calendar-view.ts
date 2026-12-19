@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { P3ViewHeaderComponent } from '../../../shared/components/p3-view-header/p3-view-header';
 import { MonthGridComponent } from '../month-grid/month-grid';
@@ -14,4 +14,8 @@ import { WeekGridComponent } from '../week-grid/week-grid';
 })
 export class CalendarViewComponent {
   readonly store = inject(CalendarStoreService);
+
+  readonly activeRecurringCount = computed(
+    () => this.store.recurring().filter((r) => r.enabled).length
+  );
 }

@@ -59,14 +59,13 @@
   }
 
   &.is-today .week-day-num {
-    width: 52px;
+    width: 34px;
     height: 34px;
-    background: var(--p3-magenta);
+    border-radius: 50%;
+    border: 2.5px solid var(--p3-cyan);
+    background: rgba(58, 244, 253, 0.24);
     color: #ffffff;
-    clip-path: polygon(56% 0%, 100% 80%, 0% 100%);
-    padding-top: 7px;
-    font-size: 17px;
-    filter: drop-shadow(0 0 10px rgba(248, 68, 217, 0.72));
+    box-shadow: 0 0 12px rgba(58, 244, 253, 0.62);
   }
 
   &.is-selected:not(.is-today) .week-day-num {

@@ -44,9 +44,9 @@
     </div>
 
     <button
-      class="p3-btn-outline"
+      class="cta-edit-events"
       type="button"
-      title="Ver, editar o eliminar eventos agendados"
+      title="Ver, editar o eliminar eventos y horarios"
       (click)="store.openEventsManager()"
     >
       ✎ Editar
@@ -56,9 +56,49 @@
       <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
         <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
       </svg>
-      Nuevo evento
+      {{ store.calLayer() === 'recurring' ? 'Nueva actividad' : 'Nuevo evento' }}
     </button>
   </p3-view-header>
+
+  <div class="cal-layer-bar" role="region" aria-label="Selector de calendario">
+    <div class="cal-layer-group" role="tablist" aria-label="Tipo de calendario">
+      <button
+        class="cal-layer-btn"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="store.calLayer() === 'events'"
+        [class.active]="store.calLayer() === 'events'"
+        (click)="store.setCalLayer('events')"
+      >
+        Eventos
+      </button>
+      <button
+        class="cal-layer-btn"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="store.calLayer() === 'recurring'"
+        [class.active]="store.calLayer() === 'recurring'"
+        (click)="store.setCalLayer('recurring')"
+      >
+        Horario
+        <span class="cal-layer-count">{{ activeRecurringCount() }}</span>
+      </button>
+      <button
+        class="cal-layer-btn"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="store.calLayer() === 'all'"
+        [class.active]="store.calLayer() === 'all'"
+        (click)="store.setCalLayer('all')"
+      >
+        Combinado
+      </button>
+    </div>
+
+    <div class="cal-layer-right">
+      <span class="cal-hold-hint">Mantén clic en un día para editar</span>
+    </div>
+  </div>
 
   <div class="cal-grid-wrap">
     @if (store.calMode() === 'mes') {

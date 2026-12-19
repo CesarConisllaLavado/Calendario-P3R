@@ -1,0 +1,34 @@
+<!-- Creado: 2026-12-16 22:26 -->
+@if (notifications.active().length > 0) {
+  <div class="p3-notif-stack" role="status" aria-live="polite" aria-label="Notificaciones de horario">
+    @for (item of notifications.active(); track item.id) {
+      <article [class]="'p3-notif-card accent-' + item.accent">
+        <div class="p3-notif-bar" aria-hidden="true"></div>
+
+        <div class="p3-notif-body">
+          <div class="p3-notif-top">
+            <span class="p3-notif-lead">{{ item.leadLabel }}</span>
+            <span class="p3-notif-kind">{{ item.kindLabel }}</span>
+            <button
+              class="p3-notif-close"
+              type="button"
+              aria-label="Cerrar notificación"
+              (click)="notifications.dismiss(item.id)"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="p3-notif-title">{{ item.title }}</div>
+
+          <div class="p3-notif-meta">
+            <span class="p3-notif-time">{{ item.time }}</span>
+            @if (item.sub) {
+              <span class="p3-notif-sub">{{ item.sub }}</span>
+            }
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+}

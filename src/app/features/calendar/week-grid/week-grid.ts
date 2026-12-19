@@ -55,7 +55,9 @@ export class WeekGridComponent {
     const semWeek = getSemesterWeekNumber(dates[0], this.store.semesterStartDate());
     const semLabel = semWeek >= 1 && semWeek <= this.store.totalWeeks() ? `S${semWeek}` : '—';
     const today = this.store.today();
-    const events = this.store.events();
+    const layer = this.store.calLayer();
+    this.store.events();
+    this.store.recurring();
     const activeHour = this.clock.snapshot().hours;
 
     const columns: WeekDayColumn[] = dates.map((d, idx) => {
@@ -67,7 +69,7 @@ export class WeekGridComponent {
         y === this.store.currentYear() &&
         m === this.store.currentMonth() &&
         day === this.store.selectedDay();
-      const ev = events[dateKey(y, m, day)];
+      const ev = this.store.getResolvedDayEvent(y, m, day, layer);
 
       const blocks: WeekEventBlock[] = (ev?.agenda ?? []).map((a) => {
         const [hhStr, mmStr] = String(a.time || '09:00').split(':');
@@ -76,10 +78,10 @@ export class WeekGridComponent {
         const mn = parseInt(mmStr, 10) || 0;
         const topPx = (hr - 8) * 50 + (mn / 60) * 50 + 2;
         return {
-          time: a.time,
+          time: a.endTime ? `${a.time}–${a.endTime}` : a.time,
           title: a.title,
           sub: a.sub,
-          type: ev?.type || 'cyan',
+          type: a.eventType || ev?.type || 'cyan',
           topPx,
           isCurrentHour: isToday && rawHr === activeHour,
         };
