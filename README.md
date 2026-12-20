@@ -12,6 +12,10 @@
     <a href="https://github.com/CesarConisllaLavado/Calendario-P3R/releases/latest" target="_blank">
       <img src="https://img.shields.io/badge/Windows_(.exe)-Descargar_instalador-080343?style=for-the-badge" alt="Descargar instalador para Windows" height="40" />
     </a>
+    &nbsp;
+    <a href="https://github.com/CesarConisllaLavado/P3-Calendar-Android/releases/latest" target="_blank">
+      <img src="https://img.shields.io/badge/Android_(.apk)-Descargar_APK-042A9E?style=for-the-badge" alt="Descargar APK para Android" height="40" />
+    </a>
   </p>
 </div>
 
@@ -21,6 +25,7 @@
 
 - **Versión web:** [calendario-p3r.vercel.app](https://calendario-p3r.vercel.app) — acceso directo desde el navegador, compatible con escritorio y móvil.
 - **Aplicación de escritorio (Windows):** entra a [Última versión (Releases)](https://github.com/CesarConisllaLavado/Calendario-P3R/releases/latest) y descarga el archivo **`-setup.exe`** ubicado en *Assets*.
+- **Aplicación móvil (Android):** entra a [Última versión Android (Releases)](https://github.com/CesarConisllaLavado/P3-Calendar-Android/releases/latest) y descarga el archivo **`.apk`** ubicado en *Assets*.
 
 Una vez instalada en Windows, la aplicación verifica nuevas versiones de forma automática y permite actualizar directamente desde la interfaz.
 
@@ -31,7 +36,7 @@ Una vez instalada en Windows, la aplicación verifica nuevas versiones de forma 
 
 - Vista de calendario mensual y semanal.
 - Gestión de materias, pendientes y seguimiento de semestre.
-- Sincronización en la nube entre la versión web y la aplicación de escritorio.
+- Sincronización en la nube entre la versión web, escritorio y Android.
 
 <details>
 <summary>Desarrollo local</summary>
