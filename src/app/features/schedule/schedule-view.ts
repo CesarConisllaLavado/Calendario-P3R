@@ -494,8 +494,11 @@ export class ScheduleViewComponent {
 
     const startStr = `${String(startH).padStart(2, '0')}:00`;
     const endStr = endH >= 24 ? '23:59' : `${String(endH).padStart(2, '0')}:00`;
+    const colIso = this.columns()[dayIdx]?.iso;
     this.store.openEventModal({
       isRecurring: true,
+      date: colIso,
+      startDate: colIso,
       slots: [{ weekday: dayIdx, time: startStr, endTime: endStr }],
       time: startStr,
       endTime: endStr,
@@ -548,8 +551,11 @@ export class ScheduleViewComponent {
   onSlotDoubleClick(dayIdx: number, hour: number): void {
     const startStr = `${String(hour).padStart(2, '0')}:00`;
     const endStr = hour >= 23 ? '23:59' : `${String(hour + 1).padStart(2, '0')}:00`;
+    const colIso = this.columns()[dayIdx]?.iso;
     this.store.openEventModal({
       isRecurring: true,
+      date: colIso,
+      startDate: colIso,
       slots: [{ weekday: dayIdx, time: startStr, endTime: endStr }],
       time: startStr,
       endTime: endStr,
