@@ -552,6 +552,9 @@ export class CalendarStoreService {
 
   switchView(view: NavView): void {
     this.currentView.set(view);
+    if (view === 'calendario') {
+      this.calLayer.set('events');
+    }
   }
 
   setCalMode(mode: CalendarMode): void {
@@ -879,7 +882,7 @@ export class CalendarStoreService {
       this.recurring.update((list) => [...list, payload]);
     }
 
-    if (this.calLayer() === 'events') {
+    if (this.currentView() === 'calendario' && this.calLayer() === 'events') {
       this.calLayer.set('recurring');
     }
 

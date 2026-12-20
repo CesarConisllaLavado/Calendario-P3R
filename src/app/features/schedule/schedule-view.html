@@ -71,11 +71,11 @@
       }
     </div>
 
-    <div class="sched-scroll">
+    <div class="sched-scroll" #schedScroll>
       <div class="sched-body" [style.height.px]="bodyHeightPx">
         <div class="sched-hours-col">
           @for (hr of hours; track hr.hour) {
-            <div class="sched-hour-cell">
+            <div class="sched-hour-cell" [class.is-current-hour]="hr.hour === currentHour()">
               <span>{{ hr.label }}</span>
               @if (halfHoursInUse().has(hr.hour)) {
                 <span class="sched-half-label">{{ hr.halfLabel }}</span>
@@ -95,6 +95,7 @@
               <div
                 class="sched-hour-slot"
                 [class.has-half-guide]="halfHoursInUse().has(hr.hour)"
+                [class.is-current-hour-slot]="col.isToday && hr.hour === currentHour()"
                 (dblclick)="onSlotDoubleClick(col.dayIdx, hr.hour)"
               >
                 @if (editMode() && !dragPreview()) {
@@ -166,8 +167,10 @@
           <div
             class="sched-now-line"
             [style.top.px]="nowLine().topPx"
-            title="Hora actual"
-          ></div>
+            [title]="'Hora actual: ' + nowLine().label"
+          >
+            <span class="sched-now-pill">{{ nowLine().label }}</span>
+          </div>
         }
       </div>
     </div>
@@ -214,13 +217,6 @@
       </div>
 
       <div class="p3-modal-actions">
-        <button
-          class="p3-btn-danger-ghost sched-detail-delete"
-          type="button"
-          (click)="deleteInspectedBlock()"
-        >
-          Eliminar
-        </button>
         <button class="p3-btn-ghost" type="button" (click)="closeBlockDetail()">Cerrar</button>
         <button class="cta-edit-schedule" type="button" (click)="editInspectedBlock()">
           ✎ Editar
