@@ -2,10 +2,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HostListener,
+  afterNextRender,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { MONTH_SHORT, WEEKDAYS_ABBR, WEEKDAYS_FULL } from '../../core/constants/defaults';
 import {
@@ -22,8 +25,8 @@ import {
 import { P3ModalComponent } from '../../shared/components/p3-modal/p3-modal';
 import { P3ViewHeaderComponent } from '../../shared/components/p3-view-header/p3-view-header';
 
-const START_HOUR = 7;
-const END_HOUR = 22; // inclusive last row label -> 07:00 to 22:00 (16 rows)
+const START_HOUR = 0;
+const END_HOUR = 23; // inclusive last row label -> 00:00 to 23:00 (24 rows)
 const ROW_HEIGHT_PX = 44;
 
 interface ScheduleBlock {
@@ -78,10 +81,23 @@ interface DragSelectionState {
 export class ScheduleViewComponent {
   readonly store = inject(CalendarStoreService);
   private readonly clock = inject(ClockService);
+  private readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('schedScroll');
 
   readonly editMode = signal<boolean>(false);
   readonly dragState = signal<DragSelectionState | null>(null);
   readonly inspectedBlock = signal<ScheduleBlock | null>(null);
+
+  readonly currentHour = computed(() => this.clock.snapshot().hours);
+
+  constructor() {
+    afterNextRender(() => {
+      const el = this.scrollContainer()?.nativeElement;
+      if (!el) return;
+      const nowTop = this.nowLine().topPx;
+      const target = Math.max(0, nowTop - Math.floor(el.clientHeight * 0.35));
+      el.scrollTop = target;
+    });
+  }
 
   readonly hours = Array.from(
     { length: END_HOUR - START_HOUR + 1 },
@@ -370,9 +386,10 @@ export class ScheduleViewComponent {
     const totalMin = snap.hours * 60 + snap.minutes;
     const minVisible = START_HOUR * 60;
     const maxVisible = (END_HOUR + 1) * 60;
-    const visible = totalMin >= minVisible && totalMin <= maxVisible;
+    const label = `${String(snap.hours).padStart(2, '0')}:${String(snap.minutes).padStart(2, '0')}`;
     return {
-      visible,
+      visible: true,
+      label,
       topPx:
         ((Math.max(minVisible, Math.min(maxVisible, totalMin)) - minVisible) / 60) * ROW_HEIGHT_PX,
     };
@@ -426,17 +443,6 @@ export class ScheduleViewComponent {
     this.openBlockEditor(blk);
   }
 
-  deleteInspectedBlock(): void {
-    const blk = this.inspectedBlock();
-    if (!blk) return;
-    this.inspectedBlock.set(null);
-    if (blk.isEvent && blk.iso && blk.eventIdx !== undefined) {
-      this.store.requestDeleteEventItem(blk.iso, blk.eventIdx);
-      return;
-    }
-    this.store.deleteRecurringActivity(blk.id);
-  }
-
   private openBlockEditor(blk: ScheduleBlock): void {
     if (blk.isEvent && blk.iso && blk.eventIdx !== undefined) {
       this.store.editEventItem(blk.iso, blk.eventIdx);
@@ -487,7 +493,7 @@ export class ScheduleViewComponent {
     this.dragState.set(null);
 
     const startStr = `${String(startH).padStart(2, '0')}:00`;
-    const endStr = `${String(Math.min(23, endH)).padStart(2, '0')}:00`;
+    const endStr = endH >= 24 ? '23:59' : `${String(endH).padStart(2, '0')}:00`;
     this.store.openEventModal({
       isRecurring: true,
       slots: [{ weekday: dayIdx, time: startStr, endTime: endStr }],
@@ -541,7 +547,7 @@ export class ScheduleViewComponent {
 
   onSlotDoubleClick(dayIdx: number, hour: number): void {
     const startStr = `${String(hour).padStart(2, '0')}:00`;
-    const endStr = `${String(Math.min(23, hour + 1)).padStart(2, '0')}:00`;
+    const endStr = hour >= 23 ? '23:59' : `${String(hour + 1).padStart(2, '0')}:00`;
     this.store.openEventModal({
       isRecurring: true,
       slots: [{ weekday: dayIdx, time: startStr, endTime: endStr }],
