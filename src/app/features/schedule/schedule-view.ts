@@ -44,6 +44,7 @@ interface ScheduleBlock {
   leftPct: number;
   widthPct: number;
   isCompact: boolean;
+  isMicro: boolean;
   isCurrentHour: boolean;
 }
 
@@ -195,6 +196,7 @@ export class ScheduleViewComponent {
         topPx: number;
         heightPx: number;
         isCompact: boolean;
+        isMicro: boolean;
         isCurrentHour: boolean;
       }[] = [];
 
@@ -242,6 +244,7 @@ export class ScheduleViewComponent {
               topPx,
               heightPx,
               isCompact: heightPx < 48,
+              isMicro: heightPx < 34,
               isCurrentHour: isToday && nowMin >= startMin && nowMin < endMin,
             });
           });
@@ -255,15 +258,12 @@ export class ScheduleViewComponent {
           const endMin = startMin + 60;
           const clampedStart = Math.max(
             START_HOUR * 60,
-            Math.min((END_HOUR + 1) * 60 - 30, startMin)
+            Math.min((END_HOUR + 1) * 60 - 60, startMin)
           );
-          const clampedEnd = Math.max(
-            clampedStart + 30,
-            Math.min((END_HOUR + 1) * 60, endMin)
-          );
+          const clampedEnd = Math.min((END_HOUR + 1) * 60, clampedStart + 60);
           const topPx = ((clampedStart - START_HOUR * 60) / 60) * ROW_HEIGHT_PX + 1;
           const heightPx = Math.max(
-            20,
+            ROW_HEIGHT_PX - 2,
             ((clampedEnd - clampedStart) / 60) * ROW_HEIGHT_PX - 2
           );
 
@@ -283,6 +283,7 @@ export class ScheduleViewComponent {
             topPx,
             heightPx,
             isCompact: heightPx < 48,
+            isMicro: heightPx < 34,
             isCurrentHour: isToday && nowMin >= startMin && nowMin < endMin,
           });
         });
@@ -333,6 +334,7 @@ export class ScheduleViewComponent {
             leftPct: colIdx * widthPct,
             widthPct,
             isCompact: item.isCompact || totalCols > 1,
+            isMicro: item.isMicro,
             isCurrentHour: item.isCurrentHour,
           });
         }
@@ -407,6 +409,12 @@ export class ScheduleViewComponent {
     this.inspectedBlock.set(blk);
   }
 
+  onBlockDoubleClick(event: MouseEvent, blk: ScheduleBlock): void {
+    event.stopPropagation();
+    this.inspectedBlock.set(null);
+    this.openBlockEditor(blk);
+  }
+
   closeBlockDetail(): void {
     this.inspectedBlock.set(null);
   }
@@ -416,6 +424,17 @@ export class ScheduleViewComponent {
     if (!blk) return;
     this.inspectedBlock.set(null);
     this.openBlockEditor(blk);
+  }
+
+  deleteInspectedBlock(): void {
+    const blk = this.inspectedBlock();
+    if (!blk) return;
+    this.inspectedBlock.set(null);
+    if (blk.isEvent && blk.iso && blk.eventIdx !== undefined) {
+      this.store.requestDeleteEventItem(blk.iso, blk.eventIdx);
+      return;
+    }
+    this.store.deleteRecurringActivity(blk.id);
   }
 
   private openBlockEditor(blk: ScheduleBlock): void {

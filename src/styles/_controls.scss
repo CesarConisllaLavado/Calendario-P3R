@@ -219,9 +219,22 @@
 
 .p3-modal-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 8px;
+
+  .p3-btn-ghost,
+  .p3-btn-danger-ghost,
+  .cta-new-event {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 33px;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-sizing: border-box;
+  }
 }
 
 .agenda-empty {

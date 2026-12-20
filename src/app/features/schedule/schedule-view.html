@@ -123,13 +123,15 @@
                 [class]="'sched-block type-' + blk.type"
                 [class.is-event-block]="blk.isEvent"
                 [class.is-compact]="blk.isCompact"
+                [class.is-micro]="blk.isMicro"
                 [class.is-current-hour]="blk.isCurrentHour"
                 [style.top.px]="blk.topPx"
                 [style.height.px]="blk.heightPx"
                 [style.left]="'calc(' + blk.leftPct + '% + 2px)'"
                 [style.width]="'calc(' + blk.widthPct + '% - 4px)'"
-                [title]="blk.title + ' (' + blk.timeRange + ') · ' + blk.sub"
+                [title]="blk.sub ? blk.title + ' (' + blk.timeRange + ') · ' + blk.sub : blk.title + ' (' + blk.timeRange + ')'"
                 (click)="onBlockClick($event, blk)"
+                (dblclick)="onBlockDoubleClick($event, blk)"
               >
                 <div class="sched-blk-top">
                   <span class="sched-blk-time">{{ blk.timeRange }}</span>
@@ -205,13 +207,20 @@
         </div>
         @if (blk.sub) {
           <div class="sched-detail-row">
-            <span class="sched-detail-k">Detalle / Aula</span>
+            <span class="sched-detail-k">Lugar / Detalle</span>
             <span class="sched-detail-v">{{ blk.sub }}</span>
           </div>
         }
       </div>
 
       <div class="p3-modal-actions">
+        <button
+          class="p3-btn-danger-ghost sched-detail-delete"
+          type="button"
+          (click)="deleteInspectedBlock()"
+        >
+          Eliminar
+        </button>
         <button class="p3-btn-ghost" type="button" (click)="closeBlockDetail()">Cerrar</button>
         <button class="cta-edit-schedule" type="button" (click)="editInspectedBlock()">
           ✎ Editar

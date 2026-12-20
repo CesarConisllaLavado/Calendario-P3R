@@ -147,4 +147,19 @@ export class EventModalComponent {
       milestone: this.milestone,
     });
   }
+
+  onDeleteEditing(): void {
+    const recId = this.store.editingRecurringId();
+    if (recId) {
+      this.store.closeModals();
+      this.store.deleteRecurringActivity(recId);
+      return;
+    }
+
+    const evRef = this.store.editingEventRef();
+    if (evRef) {
+      this.store.closeModals();
+      this.store.requestDeleteEventItem(evRef.iso, evRef.idx);
+    }
+  }
 }

@@ -957,7 +957,7 @@ export class CalendarStoreService {
     if (!title || !iso) return;
 
     const time = form.time || '09:00';
-    const sub = form.sub.trim() || 'Evento académico';
+    const sub = form.sub.trim();
     const type = form.type || 'cyan';
     const isMilestone = Boolean(form.milestone);
 
@@ -990,7 +990,7 @@ export class CalendarStoreService {
         chip: title,
         type,
         milestone: isMilestone,
-        meta: `${d} ${MONTH_SHORT[m - 1]} · ${sub}`,
+        meta: sub ? `${d} ${MONTH_SHORT[m - 1]} · ${sub}` : `${d} ${MONTH_SHORT[m - 1]}`,
         agenda: [{ time, title, sub }],
       };
     }

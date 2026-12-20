@@ -75,7 +75,9 @@
                     </span>
                   }
                 </div>
-                <div class="timeline-sub">{{ item.sub }}</div>
+                @if (item.sub) {
+                  <div class="timeline-sub">{{ item.sub }}</div>
+                }
               </div>
               <div class="timeline-actions">
                 <button
