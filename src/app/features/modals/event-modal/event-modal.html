@@ -68,14 +68,14 @@
 
       <div class="p3-form-row">
         <div class="p3-field">
-          <label class="p3-label" for="evSubInput">Aula / Detalle</label>
+          <label class="p3-label" for="evSubInput">Lugar / Detalle (opcional)</label>
           <input
             id="evSubInput"
             class="p3-input"
             type="text"
             name="sub"
             [(ngModel)]="sub"
-            placeholder="Ej. Aula 204"
+            placeholder="Ej. Aula 204 / Consultorio"
           />
         </div>
         <div class="p3-field">
@@ -270,6 +270,15 @@
     }
 
     <div class="p3-modal-actions">
+      @if (isEditingExisting()) {
+        <button
+          class="p3-btn-danger-ghost ev-delete-btn"
+          type="button"
+          (click)="onDeleteEditing()"
+        >
+          Eliminar
+        </button>
+      }
       <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">Cancelar</button>
       <button class="cta-new-event" type="submit" [disabled]="isRecurring() && slots().length === 0">
         {{ isRecurring() ? 'Guardar horario' : 'Guardar evento' }}

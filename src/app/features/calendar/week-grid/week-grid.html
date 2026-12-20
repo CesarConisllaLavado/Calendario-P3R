@@ -41,7 +41,9 @@
             >
               <div class="week-ev-time">{{ blk.time }}</div>
               <div class="week-ev-title">{{ blk.title }}</div>
-              <div class="week-ev-sub">{{ blk.sub }}</div>
+              @if (blk.sub) {
+                <div class="week-ev-sub">{{ blk.sub }}</div>
+              }
             </div>
           }
         </div>
