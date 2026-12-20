@@ -122,10 +122,9 @@
   font-weight: 900;
   font-style: italic;
   font-size: 13px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
   padding: 2px 8px;
   line-height: 1.15;
-  text-transform: uppercase;
   @include slant-parallelogram(4px);
 }
 

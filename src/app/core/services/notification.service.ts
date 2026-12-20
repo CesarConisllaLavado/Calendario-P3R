@@ -76,7 +76,7 @@ export class NotificationService {
       title: 'Inglés Técnico',
       sub: 'Zoom · Curso virtual',
       time: '18:00',
-      leadLabel: '¡ES HORA!',
+      leadLabel: 'Ahora',
       leadMinutes: 0,
       kindLabel: 'CURSO VIRTUAL',
       modality: 'virtual',
@@ -88,7 +88,7 @@ export class NotificationService {
       title: 'Álgebra Lineal',
       sub: 'Aula 204 · Presencial',
       time: '09:00',
-      leadLabel: 'EN 30 MIN',
+      leadLabel: 'En 30 min',
       leadMinutes: 30,
       kindLabel: 'CLASE PRESENCIAL',
       modality: 'presencial',
@@ -100,7 +100,7 @@ export class NotificationService {
       title: 'Entrega de proyecto',
       sub: 'Plataforma virtual · v1.0',
       time: '10:00',
-      leadLabel: 'EN 1 HORA',
+      leadLabel: 'En 1 h',
       leadMinutes: 60,
       kindLabel: 'EVENTO',
       accent: 'cyan',
@@ -135,7 +135,7 @@ export class NotificationService {
             title: item.title || todayEvent.chip,
             sub: item.sub || 'Evento programado',
             time: item.time,
-            leadLabel: 'EN 1 HORA',
+            leadLabel: 'En 1 h',
             leadMinutes: 60,
             kindLabel: 'ACTIVIDAD',
             accent: 'cyan',
@@ -196,7 +196,7 @@ export class NotificationService {
     if (typeof window === 'undefined' || !('Notification' in window)) return;
     if (Notification.permission === 'granted') {
       try {
-        new Notification(`${notif.leadLabel} · ${notif.title}`, {
+        new Notification(this.formatNativeTitle(notif), {
           body: `${notif.time} · ${notif.sub}`,
           tag: notif.id,
           requireInteraction: notif.leadMinutes <= 10,
@@ -216,9 +216,15 @@ export class NotificationService {
   }
 
   private formatLeadLabel(diffMin: number): string {
-    if (diffMin <= 0) return '¡ES HORA!';
-    if (diffMin === 60) return 'EN 1 HORA';
-    return `EN ${diffMin} MIN`;
+    if (diffMin <= 0) return 'Ahora';
+    if (diffMin === 60) return 'En 1 h';
+    return `En ${diffMin} min`;
+  }
+
+  private formatNativeTitle(notif: OverlayNotification): string {
+    if (notif.leadMinutes <= 0) return `${notif.title} empieza ahora`;
+    if (notif.leadMinutes === 60) return `${notif.title} en 1 hora`;
+    return `${notif.title} en ${notif.leadMinutes} min`;
   }
 
   private formatKindLabel(category: string, modality: ActivityModality): string {
