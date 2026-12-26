@@ -18,8 +18,9 @@
 .cal-weekdays {
   display: grid;
   grid-template-columns: 48px repeat(7, minmax(0, 1fr));
-  padding: 8px 0 9px 0;
+  padding: 6px 0 9px 0;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
 }
 
 .weekday-label {
@@ -32,7 +33,7 @@
   text-shadow: 0 1px 6px rgba(3, 12, 54, 0.5);
 
   &.sem-col {
-    color: rgba(196, 228, 255, 0.76);
+    color: rgba(196, 228, 255, 0.72);
   }
 
   &.sat {
@@ -44,6 +45,7 @@
   }
 }
 
+/* Always 6 fixed equal rows -> 0px layout shift across months */
 .cal-rows {
   position: relative;
   flex: 1;
@@ -97,8 +99,8 @@
   background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.16) 10%,
-    rgba(255, 255, 255, 0.16) 90%,
+    rgba(255, 255, 255, 0.16) 8%,
+    rgba(255, 255, 255, 0.16) 92%,
     rgba(255, 255, 255, 0) 100%
   );
   background-repeat: no-repeat;
@@ -110,11 +112,11 @@
   }
 
   &.is-outside-week .sem-cell {
-    opacity: 0.38;
+    opacity: 0.36;
   }
 
   &.active-week .sem-cell {
-    background: rgba(58, 244, 253, 0.14);
+    background: rgba(58, 244, 253, 0.12);
     color: var(--p3-cyan);
     font-weight: 900;
   }
@@ -129,27 +131,31 @@
   font-weight: 700;
   font-style: italic;
   font-size: 19px;
-  color: rgba(214, 236, 255, 0.8);
+  color: rgba(214, 236, 255, 0.78);
   text-shadow: 0 1px 6px rgba(3, 12, 54, 0.5);
 }
 
 .day-cell {
   position: relative;
   min-width: 0;
-  padding: 12px 6px 8px 6px;
+  padding: 10px 6px 5px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 5px;
+  gap: 4px;
   cursor: pointer;
   overflow: visible;
   user-select: none;
 
-  &.is-outside .day-num {
-    color: rgba(255, 255, 255, 0.34);
-    font-weight: 500;
-    text-shadow: none;
+  &.is-outside {
+    cursor: default;
+
+    .day-num {
+      color: rgba(255, 255, 255, 0.32);
+      font-weight: 500;
+      text-shadow: none;
+    }
   }
 
   &.is-sat .day-num {
@@ -161,34 +167,24 @@
   }
 
   &.is-milestone .day-num {
-    width: 36px;
-    height: 36px;
     border-radius: 50%;
     border: 2px solid var(--p3-gold);
-    background: rgba(243, 198, 79, 0.18);
+    background: rgba(243, 198, 79, 0.16);
   }
 
-  &.is-today .day-num {
-    width: 36px;
-    height: 36px;
+  &.is-today:not(.is-outside) .day-num {
     border-radius: 50%;
     border: 2.5px solid var(--p3-cyan);
-    background: rgba(58, 244, 253, 0.24);
+    background: rgba(58, 244, 253, 0.22);
     color: #ffffff;
-    box-shadow:
-      0 0 14px rgba(58, 244, 253, 0.62),
-      inset 0 0 8px rgba(58, 244, 253, 0.26);
+    box-shadow: 0 0 14px rgba(58, 244, 253, 0.56);
   }
 
   &.is-today.is-milestone .day-num {
     border-color: var(--p3-cyan);
     box-shadow:
       0 0 0 2.5px var(--p3-gold),
-      0 0 16px rgba(58, 244, 253, 0.65);
-  }
-
-  &.is-holding .day-num {
-    transform: scale(1.06);
+      0 0 16px rgba(58, 244, 253, 0.6);
   }
 
   &.is-tri-active .day-num {
@@ -213,43 +209,6 @@
   justify-content: center;
 }
 
-.hold-ring-svg {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 48px;
-  height: 48px;
-  transform: translate(-50%, -50%) rotate(-90deg);
-  pointer-events: none;
-  z-index: 6;
-  filter: drop-shadow(0 0 7px rgba(254, 240, 71, 0.85));
-}
-
-.hold-ring-track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.22);
-  stroke-width: 3;
-}
-
-.hold-ring-progress {
-  fill: none;
-  stroke: var(--p3-yellow);
-  stroke-width: 3.6;
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: p3HoldFill 0.58s linear forwards;
-}
-
-@keyframes p3HoldFill {
-  from {
-    stroke-dashoffset: 100;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .day-num {
   position: relative;
   z-index: 3;
@@ -263,17 +222,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
+  width: 36px;
   height: 36px;
   text-shadow: 0 2px 8px rgba(2, 10, 48, 0.55);
   transition: color 0.12s ease, transform 0.16s $p3-ease-snap;
-}
-
-.today-marker {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
 }
 
 .today-label {
@@ -293,6 +245,7 @@
   text-shadow: 0 1px 6px rgba(8, 3, 67, 0.88);
 }
 
+/* Rule #1: Clean uniform event chips — ZERO colored left borders */
 .event-chips-stack {
   position: relative;
   z-index: 3;
@@ -301,25 +254,6 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  overflow: hidden;
-
-  &.is-stacked {
-    gap: 2.5px;
-
-    .event-chip {
-      padding: 2px 6px 2px 8px;
-      font-size: 10.5px;
-      line-height: 1.22;
-    }
-
-    .event-chip-text {
-      display: block;
-      -webkit-line-clamp: unset;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  }
 }
 
 .event-chip {
@@ -327,49 +261,38 @@
   z-index: 3;
   width: 100%;
   display: block;
-  padding: 4px 6px 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(4, 14, 58, 0.82);
+  color: #ffffff;
+  padding: 3.5px 7px;
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.18;
-  color: #ffffff;
-  background: rgba(4, 14, 58, 0.82);
+  text-align: left;
+  cursor: pointer;
   overflow: hidden;
-  @include left-accent-bar(3.5px, #4e95ff);
+  transition: background 0.14s ease, border-color 0.14s ease;
 
-  &.is-recurring-chip {
-    padding: 2.5px 6px 2.5px 8px;
-    font-size: 10.5px;
-    line-height: 1.22;
+  &:hover {
+    background: rgba(11, 34, 118, 0.94);
+    border-color: rgba(58, 244, 253, 0.45);
+  }
 
-    .event-chip-text {
-      display: block;
-      -webkit-line-clamp: unset;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+  &.is-milestone-chip {
+    border-color: rgba(243, 198, 79, 0.46);
+    background: rgba(22, 22, 62, 0.86);
+    color: #fff6d1;
   }
 }
 
-.chip-rec-tag {
-  display: inline-block;
-  margin-right: 3px;
-  font-size: 9.5px;
-  font-weight: 900;
-  color: var(--p3-cyan);
-}
-
 .event-chip-more {
-  width: 100%;
-  padding: 1px 6px 1px 8px;
-  font-family: var(--font-ui);
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  color: var(--p3-cyan);
-  background: rgba(4, 14, 58, 0.62);
-  text-align: left;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.1;
+  color: rgba(155, 248, 255, 0.9);
+  padding-left: 2px;
+  text-shadow: 0 1px 4px rgba(2, 8, 38, 0.85);
 }
 
 .event-chip-text {
@@ -382,6 +305,17 @@
   overflow-wrap: break-word;
 }
 
+.skel-day-num {
+  width: 26px;
+  height: 24px;
+  margin: 6px 0;
+}
+
+.skel-chip {
+  width: 100%;
+  height: 22px;
+}
+
 @media (max-width: 1380px) {
   .cal-weekdays {
     grid-template-columns: 44px repeat(7, minmax(0, 1fr));
@@ -390,11 +324,6 @@
 
   .weekday-label {
     font-size: 12px;
-  }
-
-  .cal-rows {
-    flex: 1;
-    grid-template-rows: repeat(6, minmax(0, 1fr));
   }
 
   .cal-row {
@@ -412,18 +341,13 @@
   }
 
   .day-cell {
-    padding: 8px 5px 5px 5px;
-    gap: 4px;
-
-    &.is-milestone .day-num {
-      width: 32px;
-      height: 32px;
-    }
+    padding: 8px 5px 4px 5px;
+    gap: 3px;
   }
 
   .day-num {
     font-size: 21px;
-    min-width: 32px;
+    width: 32px;
     height: 32px;
   }
 
@@ -433,16 +357,7 @@
   }
 
   .event-chip {
-    padding: 3px 5px 3px 8px;
+    padding: 3px 5px;
     font-size: 10.5px;
-  }
-
-  .event-chips-stack.is-stacked {
-    gap: 2px;
-
-    .event-chip {
-      padding: 1.5px 5px 1.5px 7px;
-      font-size: 10px;
-    }
   }
 }

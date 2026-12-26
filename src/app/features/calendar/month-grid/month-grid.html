@@ -10,83 +10,90 @@
     <div class="weekday-label sun">DOM</div>
   </div>
 
-  <div
-    #calendarRows
-    class="cal-rows"
-    [style.grid-template-rows]="'repeat(' + store.monthWeeks().length + ', minmax(0, 1fr))'"
-    (mouseleave)="store.setHoveredDay(null)"
-  >
-    <div #calTriCursor class="cal-tri-cursor" aria-hidden="true"></div>
-
-    @for (week of store.monthWeeks(); track $index) {
-      <div
-        class="cal-row"
-        [class.active-week]="week.active"
-        [class.is-outside-week]="week.allOutside"
-      >
-        <div class="sem-cell">{{ week.label }}</div>
-
-        @for (item of week.days; track $index) {
-          <div
-            class="day-cell"
-            [attr.data-day]="item.out ? null : item.d"
-            [class.is-outside]="item.out"
-            [class.is-sat]="item.isSat"
-            [class.is-sun]="item.isSun"
-            [class.is-milestone]="!!item.event?.milestone"
-            [class.is-today]="item.isToday"
-            [class.is-selected]="!item.out && item.d === store.selectedDay()"
-            [class.is-tri-active]="!item.out && item.d === store.activeDay()"
-            [class.is-holding]="!item.out && holdingDay() === item.d"
-            (mouseenter)="!item.out && store.setHoveredDay(item.d)"
-            (pointerdown)="!item.out && onDayPointerDown($event, item.d)"
-            (pointerup)="cancelHold()"
-            (pointerleave)="cancelHold()"
-            (pointercancel)="cancelHold()"
-            (click)="!item.out && onDayClick(item.d)"
-            (dblclick)="!item.out && onDayDoubleClick(item.d)"
-          >
-            <div class="day-top">
-              <div class="day-num-wrap">
-                @if (item.isToday) {
-                  <span class="today-label">HOY</span>
-                }
-                <span class="day-num">{{ item.d }}</span>
-                @if (!item.out && holdingDay() === item.d) {
-                  <svg class="hold-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
-                    <circle class="hold-ring-track" cx="24" cy="24" r="20" />
-                    <circle class="hold-ring-progress" cx="24" cy="24" r="20" pathLength="100" />
-                  </svg>
-                }
-              </div>
-            </div>
-
-            @if (item.event; as ev) {
-              @let chips = getVisibleChips(ev);
-              @let extra = getOverflowCount(ev);
-              <div class="event-chips-stack" [class.is-stacked]="chips.length > 1 || extra > 0">
-                @for (chip of chips; track $index) {
-                  <div
-                    [class]="'event-chip type-' + chip.type"
-                    [class.is-recurring-chip]="chip.isRecurring"
-                    [title]="chip.label"
-                  >
-                    <span class="event-chip-text">
-                      @if (chip.isRecurring) {
-                        <span class="chip-rec-tag">{{ chip.modality === 'virtual' ? 'V' : '↻' }}</span>
-                      }
-                      {{ chip.label }}
-                    </span>
-                  </div>
-                }
-                @if (extra > 0) {
-                  <div class="event-chip-more">+{{ extra }} más</div>
-                }
-              </div>
-            }
+  @if (store.initialLoading()) {
+    <div class="cal-rows" aria-busy="true" aria-label="Cargando calendario">
+      @for (r of skelRows; track r) {
+        <div class="cal-row">
+          <div class="sem-cell">
+            <div class="skel-bar" style="width: 22px; height: 16px"></div>
           </div>
-        }
-      </div>
-    }
-  </div>
+          @for (c of skelCols; track c) {
+            <div class="day-cell is-outside">
+              <div class="day-top">
+                <div class="skel-bar skel-day-num"></div>
+              </div>
+              @if ((r * 7 + c) % 5 === 2) {
+                <div class="skel-bar skel-chip"></div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div
+      #calendarRows
+      class="cal-rows"
+      (mouseleave)="store.setHoveredDay(null)"
+    >
+      <div #calTriCursor class="cal-tri-cursor" aria-hidden="true"></div>
+
+      @for (week of store.monthWeeks(); track $index) {
+        <div
+          class="cal-row"
+          [class.active-week]="week.active"
+          [class.is-outside-week]="week.allOutside"
+        >
+          <div class="sem-cell">{{ week.label }}</div>
+
+          @for (item of week.days; track $index) {
+            <div
+              class="day-cell"
+              [attr.data-day]="item.out ? null : item.d"
+              [class.is-outside]="item.out"
+              [class.is-sat]="item.isSat"
+              [class.is-sun]="item.isSun"
+              [class.is-milestone]="!item.out && !!item.event?.milestone"
+              [class.is-today]="!item.out && item.isToday"
+              [class.is-selected]="!item.out && item.d === store.selectedDay()"
+              [class.is-tri-active]="!item.out && item.d === store.activeDay()"
+              (mouseenter)="!item.out && store.setHoveredDay(item.d)"
+              (click)="!item.out && onDayClick(item.d)"
+              (dblclick)="!item.out && onDayDoubleClick(item.d)"
+            >
+              <div class="day-top">
+                <div class="day-num-wrap">
+                  @if (!item.out && item.isToday) {
+                    <span class="today-label">HOY</span>
+                  }
+                  <span class="day-num">{{ item.d }}</span>
+                </div>
+              </div>
+
+              @if (!item.out && item.event; as ev) {
+                @let chips = getVisibleChips(ev);
+                @let extra = getOverflowCount(ev);
+                <div class="event-chips-stack">
+                  @for (chip of chips; track $index) {
+                    <button
+                      class="event-chip"
+                      type="button"
+                      [class.is-milestone-chip]="!!ev.milestone"
+                      [title]="chip.label"
+                      (click)="onChipClick($event, item.iso, chip)"
+                    >
+                      <span class="event-chip-text">{{ chip.label }}</span>
+                    </button>
+                  }
+                  @if (extra > 0) {
+                    <div class="event-chip-more">+{{ extra }} más</div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

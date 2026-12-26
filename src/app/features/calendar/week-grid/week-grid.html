@@ -2,26 +2,32 @@
   <div class="week-head-grid">
     <div class="week-sem-badge">{{ weekData().semLabel }}</div>
     @for (col of weekData().columns; track col.day + '-' + col.month) {
-      <div
+      <button
         class="week-day-col-head"
+        type="button"
         [class.is-sat]="col.isSat"
         [class.is-sun]="col.isSun"
         [class.is-today]="col.isToday"
         [class.is-selected]="col.isSelected"
         (click)="store.jumpToDate(col.year, col.month, col.day, true)"
-        (dblclick)="onDayDoubleClick(col)"
       >
         <span class="week-day-abbr">{{ col.abbr }}</span>
         <span class="week-day-num">{{ col.day }}</span>
-      </div>
+      </button>
     }
   </div>
 
   <div class="week-grid-scroll">
     <div class="week-grid-body">
       <div class="week-hours-col">
-        @for (hr of hourLabels; track hr) {
-          <div class="week-hour-label">{{ hr }}</div>
+        @for (hr of hourLabels; track hr.hour) {
+          <div
+            class="week-hour-label"
+            [class.is-current-hour]="hasTodayColumn() && hr.hour === currentHour()"
+            [class.is-occluded]="isHourOccluded(hr.hour)"
+          >
+            {{ hr.label }}
+          </div>
         }
       </div>
 
@@ -29,32 +35,43 @@
         <div
           class="week-day-lane"
           [class.is-today-lane]="col.isToday"
-          (click)="store.jumpToDate(col.year, col.month, col.day, true)"
-          (dblclick)="onDayDoubleClick(col)"
         >
+          @for (hr of hourLabels; track hr.hour) {
+            <button
+              class="week-hour-slot"
+              type="button"
+              [attr.aria-label]="'Nuevo evento ' + col.abbr + ' ' + hr.label"
+              (click)="onSlotClick(col, hr.label)"
+            ></button>
+          }
+
           @for (blk of col.blocks; track $index) {
-            <div
-              [class]="'week-event-block type-' + blk.type"
+            <button
+              class="week-event-block"
+              type="button"
               [class.is-current-hour]="blk.isCurrentHour"
+              [class.is-milestone]="blk.milestone"
               [style.top.px]="blk.topPx"
-              (click)="onBlockClick($event, col)"
+              (click)="onBlockClick($event, col, blk)"
             >
-              <div class="week-ev-time">{{ blk.time }}</div>
-              <div class="week-ev-title">{{ blk.title }}</div>
+              <span class="week-ev-time">{{ blk.time }}</span>
+              <span class="week-ev-title">{{ blk.title }}</span>
               @if (blk.sub) {
-                <div class="week-ev-sub">{{ blk.sub }}</div>
+                <span class="week-ev-sub">{{ blk.sub }}</span>
               }
-            </div>
+            </button>
           }
         </div>
       }
 
-      @if (nowLine().visible) {
+      @if (nowLine().visible && hasTodayColumn()) {
         <div
           class="week-now-line"
           [style.top.px]="nowLine().topPx"
-          title="Hora actual"
-        ></div>
+          [title]="'Hora actual: ' + nowLine().label"
+        >
+          <span class="week-now-pill">{{ nowLine().label }}</span>
+        </div>
       }
     </div>
   </div>

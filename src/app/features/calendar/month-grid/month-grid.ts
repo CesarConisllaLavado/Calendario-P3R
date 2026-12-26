@@ -4,28 +4,19 @@ import {
   Component,
   ElementRef,
   HostListener,
-  OnDestroy,
   effect,
   inject,
-  signal,
   viewChild,
 } from '@angular/core';
-import {
-  ActivityModality,
-  CalendarEvent,
-  EventAccentType,
-} from '../../../core/models/calendar.models';
+import { CalendarEvent } from '../../../core/models/calendar.models';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { dateKey } from '../../../core/utils/date.utils';
 
 interface ChipDisplay {
   label: string;
-  type: EventAccentType;
-  isRecurring: boolean;
-  modality?: ActivityModality;
+  eventIdx: number;
+  recurringId?: string;
 }
-
-const HOLD_DURATION_MS = 580;
 
 @Component({
   selector: 'p3-month-grid',
@@ -34,105 +25,78 @@ const HOLD_DURATION_MS = 580;
   styleUrl: './month-grid.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MonthGridComponent implements AfterViewInit, OnDestroy {
+export class MonthGridComponent implements AfterViewInit {
   readonly store = inject(CalendarStoreService);
+
+  readonly skelRows = [0, 1, 2, 3, 4, 5];
+  readonly skelCols = [0, 1, 2, 3, 4, 5, 6];
 
   private readonly rowsRef = viewChild<ElementRef<HTMLDivElement>>('calendarRows');
   private readonly cursorRef = viewChild<ElementRef<HTMLDivElement>>('calTriCursor');
   private lastMonthKey = '';
 
-  readonly holdingDay = signal<number | null>(null);
-  private holdTimer: ReturnType<typeof setTimeout> | null = null;
-  private suppressNextClick = false;
-
   constructor() {
     effect(() => {
+      if (this.store.initialLoading()) return;
       const day = this.store.activeDay();
       const monthKey = `${this.store.currentYear()}-${this.store.currentMonth()}`;
-      const scale = this.store.appScale();
       this.store.monthWeeks();
       const instant = monthKey !== this.lastMonthKey;
       this.lastMonthKey = monthKey;
-      void scale;
       requestAnimationFrame(() => this.positionTriangleOnDay(day, instant));
     });
   }
 
   ngAfterViewInit(): void {
-    requestAnimationFrame(() => this.positionTriangleOnDay(this.store.activeDay(), true));
-  }
-
-  ngOnDestroy(): void {
-    this.cancelHold();
+    if (!this.store.initialLoading()) {
+      requestAnimationFrame(() => this.positionTriangleOnDay(this.store.activeDay(), true));
+    }
   }
 
   @HostListener('window:resize')
   onResize(): void {
-    requestAnimationFrame(() => this.positionTriangleOnDay(this.store.activeDay(), true));
-  }
-
-  @HostListener('window:pointerup')
-  onWindowPointerUp(): void {
-    this.cancelHold();
-  }
-
-  onDayPointerDown(event: PointerEvent, day: number): void {
-    if (event.button !== 0) return;
-    this.cancelHold();
-    this.holdingDay.set(day);
-    this.holdTimer = setTimeout(() => {
-      this.holdTimer = null;
-      this.holdingDay.set(null);
-      this.suppressNextClick = true;
-      this.store.selectDay(day);
-      this.store.openEventsManagerForDay(
-        dateKey(this.store.currentYear(), this.store.currentMonth(), day)
-      );
-      setTimeout(() => {
-        this.suppressNextClick = false;
-      }, 250);
-    }, HOLD_DURATION_MS);
-  }
-
-  cancelHold(): void {
-    if (this.holdTimer !== null) {
-      clearTimeout(this.holdTimer);
-      this.holdTimer = null;
-    }
-    if (this.holdingDay() !== null) {
-      this.holdingDay.set(null);
+    if (!this.store.initialLoading()) {
+      requestAnimationFrame(() => this.positionTriangleOnDay(this.store.activeDay(), true));
     }
   }
 
   onDayClick(day: number): void {
-    if (this.suppressNextClick) return;
     this.store.selectDay(day);
   }
 
   onDayDoubleClick(day: number): void {
-    this.cancelHold();
     this.store.selectDay(day);
     this.store.openEventModal({
+      isRecurring: false,
       date: dateKey(this.store.currentYear(), this.store.currentMonth(), day),
     });
   }
 
+  onChipClick(event: MouseEvent, iso: string | null, chip: ChipDisplay): void {
+    event.stopPropagation();
+    if (chip.recurringId) {
+      this.store.editRecurringActivity(chip.recurringId);
+      return;
+    }
+    if (iso) {
+      this.store.editEventItem(iso, chip.eventIdx);
+    }
+  }
+
   getVisibleChips(ev: CalendarEvent): ChipDisplay[] {
     const items: ChipDisplay[] = ev.agenda?.length
-      ? ev.agenda.map((a) => ({
+      ? ev.agenda.map((a, idx) => ({
           label: a.title,
-          type: a.eventType ?? ev.type,
-          isRecurring: Boolean(a.recurringId),
-          modality: a.modality,
+          eventIdx: a.eventIdx ?? idx,
+          recurringId: a.recurringId,
         }))
-      : [{ label: ev.chip, type: ev.type, isRecurring: false }];
-    if (items.length <= 3) return items;
-    return items.slice(0, 2);
+      : [{ label: ev.chip, eventIdx: 0 }];
+    return items.slice(0, 1);
   }
 
   getOverflowCount(ev: CalendarEvent): number {
     const total = ev.agenda?.length || 1;
-    return total > 3 ? total - 2 : 0;
+    return Math.max(0, total - 1);
   }
 
   private positionTriangleOnDay(dayNum: number, instant = false): void {
