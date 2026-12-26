@@ -1,19 +1,7 @@
 <section class="p3-view-pane" aria-label="Pendientes">
   <p3-view-header title="PENDIENTES" [accent]="activeCountLabel()" [forceLong]="true">
-    <div class="filter-rail">
-      @for (f of filters; track f.id) {
-        <button
-          class="filter-btn"
-          type="button"
-          [class.active]="store.taskFilter() === f.id"
-          (click)="store.setTaskFilter(f.id)"
-        >
-          {{ f.label }}
-        </button>
-      }
-    </div>
     <button class="cta-new-event" type="button" (click)="toggleQuickBar()">
-      <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
         <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
       </svg>
       Nueva tarea
@@ -28,63 +16,165 @@
         type="text"
         name="quickTitle"
         [(ngModel)]="quickTitle"
-        placeholder="Ej. Resolver guía de integrales..."
+        placeholder="Título de la tarea"
         required
       />
       <select class="p3-select" name="quickSubject" [(ngModel)]="quickSubject">
-        <option value="Cálculo II|crimson|exam">Cálculo II</option>
-        <option value="Álgebra Lineal|cyan|delivery">Álgebra Lineal</option>
-        <option value="Diseño Visual|amber|delivery">Diseño Visual</option>
-        <option value="Humanidades|royal|delivery">Humanidades</option>
+        @for (sub of store.subjects(); track sub.code + '-' + $index) {
+          <option [value]="sub.name + '|' + sub.type + '|delivery'">{{ sub.name }}</option>
+        }
+        @if (store.subjects().length === 0) {
+          <option value="General|cyan|delivery">General</option>
+        }
       </select>
       <input
         class="p3-input"
         type="text"
         name="quickDue"
         [(ngModel)]="quickDue"
-        placeholder="Ej. 02 nov"
+        placeholder="Ej. 05 nov"
       />
       <button class="cta-new-event" type="submit">Agregar</button>
     </form>
   }
 
-  <div class="tasks-list">
-    @if (store.filteredTasks().length === 0) {
-      <div class="agenda-empty tasks-empty">No hay pendientes en esta categoría.</div>
+  <div class="clean-list-surface">
+    @if (store.tasks().length === 0) {
+      <div class="agenda-empty tasks-empty">Sin pendientes.</div>
     } @else {
-      @for (t of store.filteredTasks(); track t.id) {
-        <div [class]="'task-row type-' + t.type" [class.is-done]="t.done">
+      @for (t of activeTasks(); track t.id) {
+        <div class="task-row">
           <button
             class="task-check"
             type="button"
-            aria-label="Marcar completado"
+            aria-label="Completar tarea"
             (click)="store.toggleTaskDone(t.id)"
           >
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
             </svg>
           </button>
-          <div>
+
+          <button class="task-row-trigger" type="button" (click)="openEditTask(t.id)">
             <div class="task-title">{{ t.title }}</div>
-            <div class="task-sub">{{ t.subject }} · {{ t.sub }}</div>
-          </div>
-          <span
-            class="task-due-badge"
-            [class.is-done-badge]="t.done"
-            [class.is-urgent]="!t.done && t.urgent"
-          >
-            {{ t.done ? 'LISTO' : t.due }}
-          </span>
-          <button
-            class="task-del-btn"
-            type="button"
-            aria-label="Eliminar tarea"
-            (click)="store.deleteTask(t.id)"
-          >
-            ✕
+            <div class="task-sub">{{ t.subject }}{{ t.sub ? ' · ' + t.sub : '' }}</div>
           </button>
+
+          @if (t.urgent) {
+            <span class="exception-badge is-urgent">{{ t.due }}</span>
+          } @else {
+            <span class="task-due-plain">{{ t.due }}</span>
+          }
+
+          <svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <path d="M9 6L15 12L9 18" />
+          </svg>
         </div>
+      }
+
+      @if (doneTasks().length > 0) {
+        <div class="tasks-group-label">Completadas ({{ doneTasks().length }})</div>
+        @for (t of doneTasks(); track t.id) {
+          <div class="task-row is-done">
+            <button
+              class="task-check"
+              type="button"
+              aria-label="Marcar pendiente"
+              (click)="store.toggleTaskDone(t.id)"
+            >
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
+              </svg>
+            </button>
+
+            <button class="task-row-trigger" type="button" (click)="openEditTask(t.id)">
+              <div class="task-title">{{ t.title }}</div>
+              <div class="task-sub">{{ t.subject }}{{ t.sub ? ' · ' + t.sub : '' }}</div>
+            </button>
+
+            <span class="task-due-plain">Completada</span>
+
+            <svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M9 6L15 12L9 18" />
+            </svg>
+          </div>
+        }
       }
     }
   </div>
 </section>
+
+<p3-modal
+  [open]="!!store.editingTaskId()"
+  title="Editar tarea"
+  (closed)="closeEditTask()"
+>
+  <form class="p3-form" (ngSubmit)="saveEditTask()">
+    <div class="p3-field">
+      <label class="p3-label" for="editTaskTitle">Tarea</label>
+      <input
+        id="editTaskTitle"
+        class="p3-input"
+        type="text"
+        name="editTitle"
+        [(ngModel)]="editTitle"
+        required
+      />
+    </div>
+
+    <div class="p3-form-row">
+      <div class="p3-field">
+        <label class="p3-label" for="editTaskSubject">Materia</label>
+        <select id="editTaskSubject" class="p3-select" name="editSubject" [(ngModel)]="editSubject">
+          @for (sub of store.subjects(); track sub.code + '-' + $index) {
+            <option [value]="sub.name">{{ sub.name }}</option>
+          }
+          @if (!subjectOptionsInclude(editSubject) && editSubject) {
+            <option [value]="editSubject">{{ editSubject }}</option>
+          }
+        </select>
+      </div>
+      <div class="p3-field">
+        <label class="p3-label" for="editTaskDue">Entrega</label>
+        <input
+          id="editTaskDue"
+          class="p3-input"
+          type="text"
+          name="editDue"
+          [(ngModel)]="editDue"
+        />
+      </div>
+    </div>
+
+    <label class="p3-check-row">
+      <input type="checkbox" name="editUrgent" [(ngModel)]="editUrgent" />
+      <span>Marcar como urgente</span>
+    </label>
+
+    <div class="p3-modal-actions">
+      @if (confirmDelete()) {
+        <div class="inline-confirm-bar">
+          <span class="inline-confirm-text">¿Eliminar esta tarea?</span>
+          <div class="inline-confirm-actions">
+            <button class="p3-btn-ghost" type="button" (click)="confirmDelete.set(false)">
+              Cancelar
+            </button>
+            <button class="p3-btn-danger-solid" type="button" (click)="confirmDeleteTask()">
+              Eliminar
+            </button>
+          </div>
+        </div>
+      } @else {
+        <button
+          class="p3-btn-danger-ghost task-modal-del"
+          type="button"
+          (click)="confirmDelete.set(true)"
+        >
+          Eliminar
+        </button>
+        <button class="p3-btn-ghost" type="button" (click)="closeEditTask()">Cancelar</button>
+        <button class="cta-new-event" type="submit">Guardar</button>
+      }
+    </div>
+  </form>
+</p3-modal>

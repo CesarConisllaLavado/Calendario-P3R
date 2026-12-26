@@ -2,8 +2,8 @@
   <p3-view-header
     [title]="store.semesterMetrics().semesterNameUpper"
     [accent]="'' + store.semesterMetrics().startYear"
+    [forceLong]="store.semesterMetrics().semesterNameUpper.length >= 9"
   >
-    <span class="p3-view-sub">{{ store.semesterMetrics().rangeLabel }}</span>
     @if (!isDesktop) {
       <a
         class="p3-btn-outline"
@@ -15,34 +15,27 @@
       </a>
     }
     <button class="p3-btn-outline" type="button" (click)="store.openSettingsModal()">
-      Configurar
+      Configuración
     </button>
   </p3-view-header>
 
-  <div class="sem-kpis">
-    <div class="sem-kpi is-magenta">
-      <div class="sem-kpi-label">Semana actual</div>
-      <div class="sem-kpi-val">
-        S{{ store.semesterMetrics().clampedWk }}
-        <span>/ {{ store.semesterMetrics().totalWeeks }}</span>
+  <!-- Rule #5: Single clean progress strip replacing 3 decorative KPI cards -->
+  <div class="sem-progress-strip">
+    <div class="sem-progress-top">
+      <div class="sem-progress-meta">
+        {{ store.semesterMetrics().hudLabel }}
+        <span>· {{ store.semesterMetrics().rangeLabel }}</span>
       </div>
-      <div class="sem-kpi-note">{{ store.semesterMetrics().pct }}% del periodo completado</div>
+      <div class="sem-progress-num">{{ store.semesterMetrics().pct }}%</div>
     </div>
-
-    <div class="sem-kpi">
-      <div class="sem-kpi-label">Carga académica</div>
-      <div class="sem-kpi-val">{{ subjectsCountPadded() }} <span>CURSOS</span></div>
-      <div class="sem-kpi-note">20 créditos activos</div>
-    </div>
-
-    <div class="sem-kpi is-gold">
-      <div class="sem-kpi-label">Hitos próximos</div>
-      <div class="sem-kpi-val">{{ upcomingHitosCountPadded() }} <span>CLAVE</span></div>
-      <div class="sem-kpi-note">{{ nextHitoNote() }}</div>
-    </div>
+    <p3-progress-bar
+      [percent]="store.semesterMetrics().pct"
+      accent="cyan"
+      [height]="7"
+    />
   </div>
 
-  <div class="sem-section-label">Mapa de semanas (clic para ir al calendario)</div>
+  <div class="sem-section-label">Semanas</div>
   <div class="sem-weeks-grid">
     @for (tile of store.semesterWeekTiles(); track tile.wk) {
       <button
@@ -51,7 +44,7 @@
         [class.is-done]="tile.isDone"
         [class.is-current]="tile.isCurrent"
         [class.has-hito]="tile.hasHito"
-        [title]="'Ir a Semana ' + tile.wk + ' (' + tile.labelDate + ')'"
+        [title]="'Semana ' + tile.wk + ' (' + tile.labelDate + ')'"
         (click)="store.jumpToDate(tile.year, tile.month, tile.day, false)"
       >
         <span class="sem-wk-num">S{{ tile.wk }}</span>
@@ -60,23 +53,33 @@
     }
   </div>
 
-  <div class="sem-section-label">Hitos y evaluaciones clave</div>
-  <div class="sem-milestones-grid">
+  <div class="sem-section-label">Evaluaciones y hitos</div>
+  <div class="clean-list-surface">
     @if (store.semesterMilestones().length === 0) {
-      <div class="agenda-empty sem-empty">Aún no hay hitos o evaluaciones registrados.</div>
+      <div class="agenda-empty sem-empty">Sin hitos registrados.</div>
     } @else {
       @for (h of store.semesterMilestones(); track h.y + '-' + h.m + '-' + h.d + '-' + h.name) {
-        <div
-          class="sem-hito-card"
+        <button
+          class="hito-row-btn"
+          type="button"
           [class.is-past]="h.isPast"
           (click)="store.jumpToDate(h.y, h.m, h.d, false)"
         >
-          <div>
-            <div class="sem-hito-title">{{ h.name }}</div>
-            <div class="sem-hito-meta">{{ h.meta }}</div>
-          </div>
-          <div class="sem-hito-count">{{ h.badge }}</div>
-        </div>
+          <span class="hito-info">
+            <span class="hito-title">{{ h.name }}</span>
+            <span class="hito-meta">{{ h.meta }}</span>
+          </span>
+
+          @if (isNextUpcoming(h)) {
+            <span class="exception-badge is-gold">{{ h.badge }}</span>
+          } @else {
+            <span class="hito-date-plain">{{ h.isPast ? 'Completado' : h.shortDate }}</span>
+          }
+
+          <svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <path d="M9 6L15 12L9 18" />
+          </svg>
+        </button>
       }
     }
   </div>

@@ -1,65 +1,58 @@
-<section class="p3-view-pane" aria-label="Mis materias">
+<section class="p3-view-pane" aria-label="Materias">
   <p3-view-header title="MATERIAS" [accent]="countLabel()">
-    <span class="p3-view-sub">{{ store.settings().semesterName }} · 20 créditos</span>
     <button class="cta-new-event" type="button" (click)="store.openSubjectModal()">
-      <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
         <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
       </svg>
       Nueva materia
     </button>
   </p3-view-header>
 
-  <div class="subjects-grid">
+  <div class="clean-list-surface">
     @if (store.subjects().length === 0) {
-      <div class="agenda-empty subjects-empty">
-        Aún no tienes materias registradas. Usa "+ Nueva materia" para empezar.
-      </div>
+      <div class="agenda-empty subjects-empty">Sin materias.</div>
     } @else {
+      <div class="list-header-row subjects-cols">
+        <span>Materia</span>
+        <span>Horario</span>
+        <span>Próxima evaluación</span>
+        <span>Avance</span>
+        <span></span>
+      </div>
+
       @for (s of store.subjects(); track s.code + '-' + $index) {
-        <article [class]="'subject-card type-' + s.type">
-          <div class="subject-top">
-            <span class="subject-code">{{ s.code }}</span>
-            <div class="subject-actions">
-              <button
-                class="micro-icon-btn"
-                type="button"
-                title="Editar materia"
-                (click)="store.openSubjectModal($index)"
-              >
-                ✎
-              </button>
-              <button
-                class="micro-icon-btn is-danger"
-                type="button"
-                title="Eliminar materia"
-                (click)="store.deleteSubject($index)"
-              >
-                ✕
-              </button>
-              <button
-                class="subject-quick-btn"
-                type="button"
-                (click)="openQuickEvent(s)"
-              >
-                + Evento
-              </button>
-            </div>
-          </div>
-          <h3 class="subject-name">{{ s.name }}</h3>
-          <div class="subject-meta">{{ s.prof }}</div>
-          <div class="subject-slots">
-            @for (slot of s.slots; track $index) {
-              <span class="subject-slot-pill">{{ slot }}</span>
+        <button
+          class="subject-row-btn subjects-cols"
+          type="button"
+          (click)="store.openSubjectModal($index)"
+        >
+          <span class="subject-main">
+            <span class="subject-title-line">
+              <span class="subject-code">{{ s.code }}</span>
+              <span class="subject-name">{{ s.name }}</span>
+            </span>
+            <span class="subject-prof">{{ s.prof }}</span>
+          </span>
+
+          <span class="subject-schedule">{{ formatSchedule(s.slots) }}</span>
+
+          <span class="subject-next">
+            @if (isUrgentSubject(s.name)) {
+              <span class="exception-badge is-urgent">{{ urgentLabelFor(s.name, s.next) }}</span>
+            } @else {
+              <span class="subject-next-text">{{ s.next }}</span>
             }
-          </div>
-          <div class="subject-footer">
-            <div class="subject-next-row">
-              <span>Próximo: <span class="subject-next-tag">{{ s.next }}</span></span>
-              <span>{{ s.progress }}%</span>
-            </div>
-            <p3-progress-bar [percent]="s.progress" [accent]="s.type" [height]="5" />
-          </div>
-        </article>
+          </span>
+
+          <span class="subject-progress-cell">
+            <p3-progress-bar [percent]="s.progress" accent="cyan" [height]="5" />
+            <span class="subject-pct">{{ s.progress }}%</span>
+          </span>
+
+          <svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <path d="M9 6L15 12L9 18" />
+          </svg>
+        </button>
       }
     }
   </div>

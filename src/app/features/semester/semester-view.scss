@@ -8,73 +8,56 @@
   min-width: 0;
 }
 
-.sem-kpis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+.sem-progress-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
   margin-bottom: 18px;
+  @include p3-glass(0.72, 12px);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  @include chamfer-br(10px);
   flex-shrink: 0;
 }
 
-.sem-kpi {
-  position: relative;
-  padding: 12px 16px 12px 18px;
-  @include p3-glass(0.62, 12px);
-  border-left: 4px solid var(--p3-cyan);
-  @include chamfer-br(10px);
-
-  &.is-magenta {
-    border-left-color: var(--p3-magenta);
-  }
-
-  &.is-gold {
-    border-left-color: var(--p3-gold);
-  }
+.sem-progress-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.sem-kpi-label {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-style: italic;
+.sem-progress-meta {
   font-size: 13px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(196, 228, 255, 0.82);
-}
-
-.sem-kpi-val {
-  font-family: var(--font-impact);
-  font-size: 36px;
-  line-height: 1;
+  font-weight: 700;
   color: #ffffff;
-  transform: skewX(-12deg);
-  transform-origin: left bottom;
-  margin: 4px 0 3px 0;
 
   span {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 20px;
-    color: var(--p3-cyan);
+    color: rgba(214, 236, 255, 0.8);
+    font-weight: 600;
   }
 }
 
-.sem-kpi-note {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(206, 232, 255, 0.78);
+.sem-progress-num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--p3-cyan);
+  font-variant-numeric: tabular-nums;
 }
 
 .sem-section-label {
   @include p3-section-heading(15px);
   margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .sem-weeks-grid {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   gap: 8px;
-  padding: 0 3px 0 5px;
+  padding: 0 4px;
   margin-bottom: 20px;
   flex-shrink: 0;
 }
@@ -87,16 +70,16 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  background: rgba(4, 15, 58, 0.64);
-  border: none;
-  border-top: 2.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(4, 15, 58, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid rgba(255, 255, 255, 0.22);
   transform: skewX(-10deg);
   cursor: pointer;
   transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
 
   &:hover {
     transform: skewX(-10deg) translateY(-2px);
-    background: rgba(10, 32, 118, 0.86);
+    background: rgba(12, 36, 126, 0.88);
     border-top-color: var(--p3-cyan);
   }
 
@@ -106,9 +89,9 @@
   }
 
   &.is-current {
-    background: linear-gradient(155deg, rgba(248, 68, 217, 0.82) 0%, rgba(164, 24, 146, 0.88) 100%);
+    background: linear-gradient(155deg, rgba(248, 68, 217, 0.84) 0%, rgba(164, 24, 146, 0.9) 100%);
     border-top-color: #ffffff;
-    box-shadow: 0 0 18px rgba(248, 68, 217, 0.55);
+    box-shadow: 0 0 18px rgba(248, 68, 217, 0.48);
   }
 
   &.has-hito::after {
@@ -137,72 +120,71 @@
 .sem-wk-dates {
   font-size: 9.5px;
   font-weight: 700;
-  color: rgba(214, 236, 255, 0.78);
+  color: rgba(214, 236, 255, 0.8);
   transform: skewX(10deg);
   white-space: nowrap;
 }
 
-.sem-milestones-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  overflow-y: auto;
-  padding-bottom: 10px;
-  @include custom-scrollbar;
-}
-
 .sem-empty {
-  padding: 10px 4px;
+  padding: 20px 18px;
 }
 
-.sem-hito-card {
-  display: flex;
+.hito-row-btn {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+  background: transparent;
+  display: grid;
+  grid-template-columns: 1fr auto 16px;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 16px;
-  background: linear-gradient(90deg, rgba(243, 198, 79, 0.16) 0%, rgba(4, 15, 58, 0.74) 46%);
-  border-left: 4px solid var(--p3-gold);
-  backdrop-filter: blur(12px);
-  @include chamfer-br(10px);
+  gap: 14px;
+  padding: 14px 18px;
+  text-align: left;
+  color: inherit;
   cursor: pointer;
-  transition: transform 0.14s ease;
+  transition: background 0.14s ease;
 
-  &:hover {
-    transform: translateY(-2px);
+  &:last-child {
+    border-bottom: none;
   }
 
-  &.is-past {
-    opacity: 0.62;
-    border-left-color: var(--p3-cyan);
-    background: linear-gradient(90deg, rgba(58, 244, 253, 0.14) 0%, rgba(4, 15, 58, 0.64) 46%);
+  &:hover {
+    background: rgba(10, 30, 108, 0.84);
 
-    .sem-hito-count {
+    .row-chevron {
+      transform: translateX(2px);
       color: var(--p3-cyan);
     }
   }
+
+  &.is-past {
+    opacity: 0.56;
+  }
 }
 
-.sem-hito-title {
-  font-size: 14px;
-  font-weight: 800;
+.hito-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hito-title {
+  font-size: 14.5px;
+  font-weight: 700;
   color: #ffffff;
 }
 
-.sem-hito-meta {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(206, 232, 255, 0.8);
-  margin-top: 2px;
+.hito-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(214, 236, 255, 0.82);
 }
 
-.sem-hito-count {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-style: italic;
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  color: var(--p3-gold);
+.hito-date-plain {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(214, 236, 255, 0.82);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  text-align: right;
 }

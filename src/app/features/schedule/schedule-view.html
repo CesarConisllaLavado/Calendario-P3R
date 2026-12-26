@@ -1,10 +1,6 @@
 <!-- Creado: 2026-12-16 23:10 -->
-<section
-  class="schedule-pane p3-view-pane"
-  [class.is-edit-mode]="editMode()"
-  aria-label="Horario semanal"
->
-  <p3-view-header title="HORARIO SEMANAL" accent="" [forceLong]="true">
+<section class="schedule-pane p3-view-pane" aria-label="Horario">
+  <p3-view-header title="HORARIO" [accent]="weekBadge()">
     <div class="sched-nav-group">
       <button
         class="sched-nav-btn"
@@ -25,36 +21,13 @@
       </button>
     </div>
 
-    <button
-      class="cta-edit-schedule"
-      [class.is-active]="editMode()"
-      type="button"
-      title="Activar edición directa sobre las horas del horario"
-      (click)="toggleEditMode()"
-    >
-      {{ editMode() ? '✓ Listo' : '✎ Editar' }}
-    </button>
-
     <button class="cta-new-event" type="button" (click)="onAddActivity()">
-      <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
         <path d="M7 1V13M1 7H13" stroke="#080343" stroke-width="2.6" stroke-linecap="square" />
       </svg>
       Nueva actividad
     </button>
   </p3-view-header>
-
-  @if (editMode()) {
-    <div class="sched-meta-bar">
-      <span class="sched-edit-badge">MODO EDICIÓN ACTIVO</span>
-      <span class="sched-meta-hint is-bright">
-        @if (dragPreview()) {
-          Mueve el puntero para elegir hasta qué hora y vuelve a hacer clic para confirmar (Esc cancela)
-        } @else {
-          Haz clic en una hora de inicio, mueve el puntero y vuelve a hacer clic para agendar
-        }
-      </span>
-    </div>
-  }
 
   <div class="sched-grid-shell">
     <div class="sched-head-row">
@@ -66,7 +39,8 @@
           [class.is-sun]="col.isSun"
           [class.is-today]="col.isToday"
         >
-          <span class="sched-day-abbr">{{ col.abbr }} <span class="sched-day-num">{{ col.dayNum }}</span></span>
+          <span class="sched-day-abbr">{{ col.abbr }}</span>
+          <span class="sched-day-num">{{ col.dayNum }}</span>
         </div>
       }
     </div>
@@ -75,11 +49,12 @@
       <div class="sched-body" [style.height.px]="bodyHeightPx">
         <div class="sched-hours-col">
           @for (hr of hours; track hr.hour) {
-            <div class="sched-hour-cell" [class.is-current-hour]="hr.hour === currentHour()">
+            <div
+              class="sched-hour-cell"
+              [class.is-current-hour]="hasTodayColumn() && hr.hour === currentHour()"
+              [class.is-occluded]="isHourOccluded(hr.hour)"
+            >
               <span>{{ hr.label }}</span>
-              @if (halfHoursInUse().has(hr.hour)) {
-                <span class="sched-half-label">{{ hr.halfLabel }}</span>
-              }
             </div>
           }
         </div>
@@ -88,82 +63,42 @@
           <div
             class="sched-day-lane"
             [class.is-today-lane]="col.isToday"
-            [class.is-dragging]="dragPreview()?.dayIdx === col.dayIdx"
-            (click)="onLaneClick($event, col.dayIdx)"
           >
             @for (hr of hours; track hr.hour) {
-              <div
+              <button
                 class="sched-hour-slot"
-                [class.has-half-guide]="halfHoursInUse().has(hr.hour)"
-                [class.is-current-hour-slot]="col.isToday && hr.hour === currentHour()"
-                (dblclick)="onSlotDoubleClick(col.dayIdx, hr.hour)"
-              >
-                @if (editMode() && !dragPreview()) {
-                  <span class="sched-slot-plus" aria-hidden="true">+ {{ hr.label }}</span>
-                }
-              </div>
-            }
-
-            @if (dragPreview(); as preview) {
-              @if (preview.dayIdx === col.dayIdx) {
-                <div
-                  class="sched-drag-preview"
-                  [style.top.px]="preview.topPx"
-                  [style.height.px]="preview.heightPx"
-                >
-                  <span class="sched-drag-time">{{ preview.label }}</span>
-                  <span class="sched-drag-span">{{ preview.spanLabel }}</span>
-                </div>
-              }
+                type="button"
+                [attr.aria-label]="'Nueva actividad ' + col.abbr + ' ' + hr.label"
+                (click)="onSlotClick(col.dayIdx, hr.hour)"
+              ></button>
             }
 
             @for (blk of col.blocks; track blk.key) {
-              <div
-                role="button"
-                tabindex="0"
-                [class]="'sched-block type-' + blk.type"
-                [class.is-event-block]="blk.isEvent"
+              <button
+                type="button"
+                class="sched-block"
+                [class.is-split]="blk.isSplit"
                 [class.is-compact]="blk.isCompact"
                 [class.is-micro]="blk.isMicro"
                 [class.is-current-hour]="blk.isCurrentHour"
                 [style.top.px]="blk.topPx"
                 [style.height.px]="blk.heightPx"
-                [style.left]="'calc(' + blk.leftPct + '% + 2px)'"
-                [style.width]="'calc(' + blk.widthPct + '% - 4px)'"
+                [style.left]="'calc(' + blk.leftPct + '% + 3px)'"
+                [style.width]="'calc(' + blk.widthPct + '% - 6px)'"
                 [title]="blk.sub ? blk.title + ' (' + blk.timeRange + ') · ' + blk.sub : blk.title + ' (' + blk.timeRange + ')'"
                 (click)="onBlockClick($event, blk)"
-                (dblclick)="onBlockDoubleClick($event, blk)"
               >
-                <div class="sched-blk-top">
-                  <span class="sched-blk-time">{{ blk.timeRange }}</span>
-                  @if (blk.isEvent) {
-                    <span class="sched-blk-mod is-event">EVENTO</span>
-                  } @else {
-                    <span class="sched-blk-mod" [class.is-virtual]="blk.modality === 'virtual'">
-                      {{ blk.modality === 'virtual' ? 'VIRT' : 'PRES' }}
-                    </span>
-                  }
-                </div>
-                <div class="sched-blk-title">{{ blk.title }}</div>
+                <span class="sched-blk-time">{{ blk.timeRange }}</span>
+                <span class="sched-blk-title">{{ blk.title }}</span>
                 @if (!blk.isCompact && blk.sub) {
-                  <div class="sched-blk-sub">{{ blk.sub }}</div>
+                  <span class="sched-blk-sub">{{ blk.sub }}</span>
                 }
-                @if (editMode()) {
-                  <button
-                    class="sched-blk-del"
-                    type="button"
-                    title="Eliminar actividad"
-                    (click)="onQuickDeleteBlock($event, blk)"
-                  >
-                    ✕
-                  </button>
-                }
-              </div>
+              </button>
             }
           </div>
         }
 
-        @if (nowLine().visible) {
+        @if (nowLine().visible && hasTodayColumn()) {
           <div
             class="sched-now-line"
             [style.top.px]="nowLine().topPx"
@@ -176,52 +111,3 @@
     </div>
   </div>
 </section>
-
-<p3-modal
-  [open]="!!inspectedBlock()"
-  title="Detalle de Actividad"
-  (closed)="closeBlockDetail()"
->
-  @if (inspectedBlock(); as blk) {
-    <div class="sched-detail-card" [class]="'sched-detail-card type-' + blk.type">
-      <div class="sched-detail-badges">
-        @if (blk.isEvent) {
-          <span class="sched-detail-pill is-event">EVENTO PUNTUAL</span>
-        } @else {
-          <span class="sched-detail-pill" [class.is-virtual]="blk.modality === 'virtual'">
-            {{ blk.modality === 'virtual' ? 'HORARIO · VIRTUAL' : 'HORARIO · PRESENCIAL' }}
-          </span>
-        }
-        @if (blk.durationLabel) {
-          <span class="sched-detail-pill is-dur">{{ blk.durationLabel }}</span>
-        }
-      </div>
-
-      <h3 class="sched-detail-title">{{ blk.title }}</h3>
-
-      <div class="sched-detail-rows">
-        <div class="sched-detail-row">
-          <span class="sched-detail-k">Día</span>
-          <span class="sched-detail-v">{{ blk.dayLabel }}</span>
-        </div>
-        <div class="sched-detail-row">
-          <span class="sched-detail-k">Horario</span>
-          <span class="sched-detail-v is-time">{{ blk.timeRange }}</span>
-        </div>
-        @if (blk.sub) {
-          <div class="sched-detail-row">
-            <span class="sched-detail-k">Lugar / Detalle</span>
-            <span class="sched-detail-v">{{ blk.sub }}</span>
-          </div>
-        }
-      </div>
-
-      <div class="p3-modal-actions">
-        <button class="p3-btn-ghost" type="button" (click)="closeBlockDetail()">Cerrar</button>
-        <button class="cta-edit-schedule" type="button" (click)="editInspectedBlock()">
-          ✎ Editar
-        </button>
-      </div>
-    </div>
-  }
-</p3-modal>
