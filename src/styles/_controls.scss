@@ -238,10 +238,116 @@
 }
 
 .agenda-empty {
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 500;
   color: rgba(214, 236, 255, 0.82);
-  font-style: italic;
   text-shadow: 0 1px 8px rgba(2, 10, 44, 0.65);
+}
+
+/* Unslop UI shared primitives (Rules #1, #3, #6, #8, #10) */
+.clean-list-surface {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  background: rgba(4, 15, 58, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  @include chamfer-br(14px);
+  overflow-y: auto;
+  @include custom-scrollbar;
+}
+
+.row-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: rgba(214, 238, 255, 0.72);
+  filter: drop-shadow(0 1px 4px rgba(2, 8, 38, 0.85));
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.exception-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  @include slant-parallelogram(4px);
+
+  &.is-urgent {
+    background: rgba(239, 22, 70, 0.28);
+    color: #ff9cb0;
+    box-shadow: inset 0 0 0 1px rgba(255, 110, 138, 0.48);
+  }
+
+  &.is-gold {
+    background: rgba(243, 198, 79, 0.22);
+    color: var(--p3-gold);
+    box-shadow: inset 0 0 0 1px rgba(243, 198, 79, 0.45);
+  }
+
+  &.is-live {
+    background: rgba(254, 240, 71, 0.22);
+    color: var(--p3-yellow);
+    box-shadow: inset 0 0 0 1px rgba(254, 240, 71, 0.5);
+  }
+}
+
+.p3-btn-danger-solid {
+  border: none;
+  background: var(--p3-crimson);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 800;
+  height: 33px;
+  padding: 0 15px;
+  cursor: pointer;
+  transition: filter 0.14s ease;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.inline-confirm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: rgba(239, 22, 70, 0.16);
+  border: 1px solid rgba(255, 107, 133, 0.45);
+}
+
+.inline-confirm-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffd0da;
+}
+
+.inline-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.skel-bar {
+  background: rgba(255, 255, 255, 0.16);
+  animation: p3SkelPulse 1.2s ease-in-out infinite;
 }
 
 @media (max-width: 1380px) {

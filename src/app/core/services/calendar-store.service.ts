@@ -90,6 +90,7 @@ export class CalendarStoreService {
   readonly calLayer = signal<CalendarLayer>('events');
   readonly taskFilter = signal<TaskFilter>('all');
   readonly appScale = signal<number>(1);
+  readonly initialLoading = signal<boolean>(true);
 
   readonly eventModalOpen = signal<boolean>(false);
   readonly eventModalPrefill = signal<EventModalPrefill | null>(null);
@@ -98,6 +99,8 @@ export class CalendarStoreService {
 
   readonly subjectModalOpen = signal<boolean>(false);
   readonly editingSubjectIdx = signal<number | null>(null);
+
+  readonly editingTaskId = signal<string | null>(null);
 
   readonly settingsModalOpen = signal<boolean>(false);
   readonly authModalOpen = signal<boolean>(false);
@@ -134,6 +137,7 @@ export class CalendarStoreService {
     const month = this.currentMonth();
     const layer = this.calLayer();
     const resolvedMap = this.buildResolvedMonthEvents(year, month, layer);
+    // Keep all 6 fixed rows (42 cells) for 0px layout shift across every month
     return getMonthWeeks(
       year,
       month,
@@ -141,7 +145,7 @@ export class CalendarStoreService {
       this.semesterStartDate(),
       this.totalWeeks(),
       resolvedMap
-    ).filter((w) => !w.allOutside);
+    );
   });
 
   readonly activeDateIso = computed(() =>
@@ -182,6 +186,7 @@ export class CalendarStoreService {
           date: new Date(y, m - 1, d),
           name: val.chip,
           type: val.type,
+          milestone: Boolean(val.milestone),
           meta,
           shortDate: meta.split('·')[0].trim(),
           dotColor: ACCENT_COLOR_MAP[val.type] || '#3af4fd',
@@ -192,15 +197,19 @@ export class CalendarStoreService {
   });
 
   readonly nextMilestoneForActiveDay = computed(() => {
-    const next = this.upcomingForActiveDay()[0];
+    const upcoming = this.upcomingForActiveDay();
+    const next = upcoming.find((u) => u.milestone) ?? upcoming[0];
     if (!next) return null;
     const current = new Date(this.currentYear(), this.currentMonth() - 1, this.activeDay());
     const diff = Math.max(0, Math.round((next.date.getTime() - current.getTime()) / 86400000));
+    const parts = next.meta.split('·').map((p) => p.trim()).filter(Boolean);
+    const shortMeta = parts.slice(0, 2).join(' · ') || next.shortDate;
     return {
+      iso: next.iso,
       daysStr: String(diff).padStart(2, '0'),
-      kicker: diff === 1 ? 'DÍA RESTANTE' : 'DÍAS RESTANTES',
+      kicker: diff === 1 ? 'Día restante' : 'Días restantes',
       name: next.name,
-      meta: next.meta,
+      meta: shortMeta,
     };
   });
 
@@ -222,8 +231,8 @@ export class CalendarStoreService {
       semesterName: this.settings().semesterName,
       semesterNameUpper: this.settings().semesterName.toUpperCase(),
       startYear: start.getFullYear(),
-      rangeLabel: `${start.getDate()} ${MONTH_SHORT[start.getMonth()]} ${start.getFullYear()} — ${endDate.getDate()} ${MONTH_SHORT[endDate.getMonth()]} ${endDate.getFullYear()}`,
-      hudLabel: `${this.settings().semesterName} · Sem. ${clampedWk}/${total}`,
+      rangeLabel: `${start.getDate()} ${MONTH_SHORT[start.getMonth()]} – ${endDate.getDate()} ${MONTH_SHORT[endDate.getMonth()]}`,
+      hudLabel: `Semana ${clampedWk} de ${total}`,
     };
   });
 
@@ -238,19 +247,24 @@ export class CalendarStoreService {
         const dt = new Date(y, m - 1, d);
         const diff = Math.round((dt.getTime() - todayDate.getTime()) / 86400000);
         const isPast = diff < 0;
+        const shortDate = `${d} ${MONTH_SHORT[m - 1]}`;
         const badge = isPast
-          ? 'COMPLETADO'
+          ? 'Completado'
           : diff === 0
-            ? 'HOY'
-            : `EN ${String(diff).padStart(2, '0')} DÍAS`;
+            ? 'Hoy'
+            : diff === 1
+              ? 'En 1 día'
+              : `En ${diff} días`;
         return {
           y,
           m,
           d,
           date: dt,
           name: val.chip,
-          meta: val.meta || `${d} ${MONTH_SHORT[m - 1]}`,
+          meta: val.meta || shortDate,
+          shortDate,
           isPast,
+          daysLeft: diff,
           badge,
         };
       })
@@ -301,8 +315,16 @@ export class CalendarStoreService {
   });
 
   constructor() {
+    const forceSkeleton =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('skeleton') === '1';
+
     if (this.auth.isAuthenticated()) {
-      void this.initCloudSync();
+      void this.initCloudSync().finally(() => {
+        if (!forceSkeleton) this.initialLoading.set(false);
+      });
+    } else if (!forceSkeleton) {
+      setTimeout(() => this.initialLoading.set(false), 380);
     }
   }
 
@@ -1034,6 +1056,7 @@ export class CalendarStoreService {
     prof: string;
     type: AccentType;
     schedule: string;
+    progress?: number;
   }): void {
     const code = form.code.trim().toUpperCase();
     const name = form.name.trim();
@@ -1047,15 +1070,34 @@ export class CalendarStoreService {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean)
-      : ['POR DEFINIR'];
+      : ['Por definir'];
 
     const nextSubjects = deepClone(this.subjects());
     const idx = this.editingSubjectIdx();
+    const cleanProgress =
+      form.progress !== undefined
+        ? Math.max(0, Math.min(100, Number(form.progress) || 0))
+        : undefined;
 
     if (idx !== null && nextSubjects[idx]) {
-      nextSubjects[idx] = Object.assign({}, nextSubjects[idx], { code, name, prof, type, slots });
+      nextSubjects[idx] = Object.assign({}, nextSubjects[idx], {
+        code,
+        name,
+        prof,
+        type,
+        slots,
+        ...(cleanProgress !== undefined ? { progress: cleanProgress } : {}),
+      });
     } else {
-      nextSubjects.push({ code, name, prof, type, slots, next: 'Sin evaluaciones', progress: 28 });
+      nextSubjects.push({
+        code,
+        name,
+        prof,
+        type,
+        slots,
+        next: 'Sin evaluaciones',
+        progress: cleanProgress ?? 0,
+      });
     }
 
     this.subjects.set(nextSubjects);
@@ -1066,6 +1108,33 @@ export class CalendarStoreService {
   deleteSubject(idx: number): void {
     this.subjects.update((list) => list.filter((_, i) => i !== idx));
     this.persistAll();
+  }
+
+  openTaskModal(taskId: string): void {
+    this.editingTaskId.set(taskId);
+  }
+
+  updateTask(
+    id: string,
+    patch: { title: string; subject: string; due: string; urgent: boolean }
+  ): void {
+    const cleanTitle = patch.title.trim();
+    if (!cleanTitle) return;
+    this.tasks.update((list) =>
+      list.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              title: cleanTitle,
+              subject: patch.subject || t.subject,
+              due: patch.due.trim() || 'Sin fecha',
+              urgent: Boolean(patch.urgent),
+            }
+          : t
+      )
+    );
+    this.persistAll();
+    this.editingTaskId.set(null);
   }
 
   addTask(title: string, subjectValue: string, due: string): void {
@@ -1178,5 +1247,6 @@ export class CalendarStoreService {
     this.editingEventRef.set(null);
     this.editingRecurringId.set(null);
     this.editingSubjectIdx.set(null);
+    this.editingTaskId.set(null);
   }
 }

@@ -188,6 +188,7 @@ export interface UpcomingItem {
   date: Date;
   name: string;
   type: EventAccentType;
+  milestone?: boolean;
   meta: string;
   shortDate: string;
   dotColor: string;
@@ -200,7 +201,9 @@ export interface SemesterMilestone {
   date: Date;
   name: string;
   meta: string;
+  shortDate: string;
   isPast: boolean;
+  daysLeft: number;
   badge: string;
 }
 

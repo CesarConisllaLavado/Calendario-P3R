@@ -60,7 +60,7 @@ export const WEEKDAYS_ABBR: readonly string[] = [
 export const NAV_ITEMS: readonly { id: NavView; label: string }[] = [
   { id: 'calendario', label: 'Calendario' },
   { id: 'horario', label: 'Horario' },
-  { id: 'materias', label: 'Mis materias' },
+  { id: 'materias', label: 'Materias' },
   { id: 'pendientes', label: 'Pendientes' },
   { id: 'semestre', label: 'Semestre' },
 ];

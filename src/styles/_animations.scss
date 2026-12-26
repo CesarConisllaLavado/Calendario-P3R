@@ -50,3 +50,12 @@
     transform: translateY(0);
   }
 }
+
+@keyframes p3SkelPulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
