@@ -35,22 +35,11 @@ export class SidebarComponent {
     return `translate3d(4px, ${y - 4}px, 0) rotate(-1deg)`;
   });
 
-  readonly showGuestNudge = computed(
-    () => !this.auth.isAuthenticated() && !this.auth.guestNudgeDismissed()
-  );
-
   onFooterAction(): void {
     if (this.auth.isAuthenticated()) {
       this.store.openSettingsModal();
     } else {
       this.store.openAuthModal('login');
-    }
-  }
-
-  onFooterKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.onFooterAction();
     }
   }
 }

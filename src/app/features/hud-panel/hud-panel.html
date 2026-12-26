@@ -46,111 +46,174 @@
         <div class="today-weekday" [class.is-long]="isLongWeekday()">
           {{ store.activeDayWeekday() }}
         </div>
-        <div class="today-event-summary" [class.is-free]="agendaItems().length === 0">
-          {{ eventSummary() }}
-        </div>
-      </div>
-      <div class="hud-mini-add-wrap">
-        <button class="hud-mini-add" type="button" (click)="store.openEventModal()">
-          <span class="hud-mini-add-plus">+</span>Añadir
-        </button>
+        @if (store.initialLoading()) {
+          <span class="skel-bar skel-summary-bar" aria-hidden="true"></span>
+        } @else {
+          <div class="today-event-summary" [class.is-free]="agendaItems().length === 0">
+            {{ eventSummary() }}
+          </div>
+        }
       </div>
     </div>
 
     <div class="agenda-section">
       <div class="hud-section-head">
-        <h3 class="agenda-title">Tu agenda</h3>
+        <h3 class="agenda-title">Agenda</h3>
       </div>
-      <div class="timeline" [class.is-empty]="agendaItems().length === 0">
-        @if (agendaItems().length > 0) {
-          @for (item of agendaItems(); track $index) {
-            <div class="timeline-item" [class.is-current-hour]="isCurrentHourItem(item.time)">
-              <div class="timeline-time">{{ item.time }}</div>
-              <div>
-                <div class="timeline-title">
-                  {{ item.title }}
-                  @if (item.modality) {
-                    <span class="timeline-mod-tag" [class.is-virtual]="item.modality === 'virtual'">
-                      {{ item.modality === 'virtual' ? 'VIRTUAL' : 'PRES.' }}
+
+      @if (store.initialLoading()) {
+        <div class="timeline is-empty" aria-busy="true" aria-label="Cargando agenda">
+          <div class="skel-timeline-item">
+            <div class="skel-bar" style="width: 38px; height: 14px"></div>
+            <div class="skel-lines">
+              <div class="skel-bar" style="width: 74%; height: 14px"></div>
+              <div class="skel-bar" style="width: 52%; height: 11px"></div>
+            </div>
+          </div>
+          <div class="skel-timeline-item">
+            <div class="skel-bar" style="width: 38px; height: 14px"></div>
+            <div class="skel-lines">
+              <div class="skel-bar" style="width: 68%; height: 14px"></div>
+              <div class="skel-bar" style="width: 44%; height: 11px"></div>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="timeline" [class.is-empty]="agendaItems().length === 0">
+          @if (agendaItems().length > 0) {
+            @for (item of agendaItems(); track $index) {
+              @let isLive = isCurrentHourItem(item.time);
+              <button
+                class="timeline-row-btn"
+                type="button"
+                [class.is-current-hour]="isLive"
+                (click)="onEditAgendaItem(item, $index)"
+              >
+                <span class="timeline-time">{{ item.time }}</span>
+                <span class="timeline-body">
+                  <span class="timeline-title-line">
+                    <span class="timeline-title">{{ item.title }}</span>
+                  </span>
+                  @if (isLive || item.sub) {
+                    <span class="timeline-sub-line">
+                      @if (isLive) {
+                        <span class="exception-badge is-live">En curso</span>
+                      }
+                      @if (item.sub) {
+                        <span class="timeline-sub">{{ item.sub }}</span>
+                      }
                     </span>
                   }
-                </div>
-                @if (item.sub) {
-                  <div class="timeline-sub">{{ item.sub }}</div>
-                }
-              </div>
-              <div class="timeline-actions">
-                <button
-                  class="micro-icon-btn"
-                  type="button"
-                  title="Editar actividad"
-                  (click)="onEditAgendaItem(item, $index)"
-                >
-                  ✎
-                </button>
-                <button
-                  class="micro-icon-btn is-danger"
-                  type="button"
-                  title="Eliminar actividad"
-                  (click)="onDeleteAgendaItem(item, $index)"
-                >
-                  ✕
-                </button>
-              </div>
+                </span>
+                <svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                  <path d="M9 6L15 12L9 18" />
+                </svg>
+              </button>
+            }
+          } @else {
+            <div class="agenda-empty-wrap">
+              <div class="agenda-empty">Sin eventos.</div>
+              <button class="p3-btn-outline" type="button" (click)="store.openEventModal()">
+                + Agendar el {{ store.activeDay() }} {{ activeMonthShort() }}
+              </button>
             </div>
           }
-        } @else {
-          <div class="agenda-empty-wrap">
-            <div class="agenda-empty">Sin eventos programados para este día.</div>
-          </div>
-        }
-      </div>
+        </div>
+      }
     </div>
 
-    <div class="hud-radar" aria-label="Próximos eventos del mes">
+    <div class="hud-radar" aria-label="Próximos eventos">
       <div class="hud-section-head is-compact">
-        <h3 class="agenda-title">Próximos del mes</h3>
+        <h3 class="agenda-title">Próximos</h3>
       </div>
-      <div>
-        @if (topUpcoming().length > 0) {
-          @for (u of topUpcoming(); track u.iso) {
-            <div class="hud-radar-item">
-              <div class="hud-radar-left">
-                <span class="hud-radar-dot" [style.background]="u.dotColor"></span>
+
+      @if (store.initialLoading()) {
+        <div class="hud-upcoming-list" aria-hidden="true">
+          <div class="skel-upcoming-row">
+            <div class="skel-bar" style="width: 62%; height: 13px"></div>
+            <div class="skel-bar" style="width: 38px; height: 13px"></div>
+          </div>
+          <div class="skel-upcoming-row">
+            <div class="skel-bar" style="width: 72%; height: 13px"></div>
+            <div class="skel-bar" style="width: 38px; height: 13px"></div>
+          </div>
+          <div class="skel-upcoming-row">
+            <div class="skel-bar" style="width: 56%; height: 13px"></div>
+            <div class="skel-bar" style="width: 38px; height: 13px"></div>
+          </div>
+        </div>
+      } @else {
+        <div class="hud-upcoming-list">
+          @if (topUpcoming().length > 0) {
+            @for (u of topUpcoming(); track u.iso) {
+              <button
+                class="hud-radar-btn"
+                type="button"
+                [class.is-milestone]="u.milestone"
+                (click)="jumpToIso(u.iso)"
+              >
                 <span class="hud-radar-name">{{ u.name }}</span>
-              </div>
-              <span class="hud-radar-date">{{ u.shortDate }}</span>
-            </div>
+                <span class="hud-radar-date">{{ u.shortDate }}</span>
+                <svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                  <path d="M9 6L15 12L9 18" />
+                </svg>
+              </button>
+            }
+          } @else {
+            <div class="agenda-empty">Sin eventos próximos.</div>
           }
-        } @else {
-          <div class="agenda-empty">Sin más eventos próximos.</div>
-        }
-      </div>
+        </div>
+      }
     </div>
 
     <div class="milestone-footer" aria-label="Próximo hito y progreso del semestre">
-      @if (store.nextMilestoneForActiveDay(); as next) {
-        <div class="milestone-row">
-          <div class="milestone-days-num">{{ next.daysStr }}</div>
-          <div class="milestone-info">
-            <span class="milestone-kicker">{{ next.kicker }}</span>
-            <span class="milestone-name">{{ next.name }}</span>
-            <span class="milestone-date">{{ next.meta }}</span>
+      @if (store.initialLoading()) {
+        <div class="skel-milestone-box" aria-hidden="true">
+          <div class="skel-bar" style="width: 36px; height: 36px; flex-shrink: 0"></div>
+          <div class="skel-lines" style="flex: 1">
+            <div class="skel-bar" style="width: 45%; height: 9px"></div>
+            <div class="skel-bar" style="width: 82%; height: 13px"></div>
+            <div class="skel-bar" style="width: 64%; height: 10px"></div>
           </div>
         </div>
-      }
-
-      <div class="semester-progress">
-        <div class="semester-progress-head">
-          <span>{{ store.semesterMetrics().hudLabel }}</span>
-          <span class="semester-progress-pct">{{ store.semesterMetrics().pct }}%</span>
+        <div class="semester-progress" aria-hidden="true">
+          <div class="semester-progress-head">
+            <div class="skel-bar" style="width: 104px; height: 12px"></div>
+            <div class="skel-bar" style="width: 28px; height: 14px"></div>
+          </div>
+          <p3-progress-bar [percent]="0" accent="cyan" [height]="7" />
         </div>
-        <p3-progress-bar
-          [percent]="store.semesterMetrics().pct"
-          accent="cyan"
-          [height]="7"
-        />
-      </div>
+      } @else {
+        @if (store.nextMilestoneForActiveDay(); as next) {
+          <button
+            class="milestone-btn"
+            type="button"
+            (click)="jumpToIso(next.iso)"
+          >
+            <span class="milestone-days-num">{{ next.daysStr }}</span>
+            <span class="milestone-info">
+              <span class="milestone-kicker">{{ next.kicker }}</span>
+              <span class="milestone-name">{{ next.name }}</span>
+              <span class="milestone-date">{{ next.meta }}</span>
+            </span>
+            <svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M9 6L15 12L9 18" />
+            </svg>
+          </button>
+        }
+
+        <div class="semester-progress">
+          <div class="semester-progress-head">
+            <span>{{ store.semesterMetrics().hudLabel }}</span>
+            <span class="semester-progress-pct">{{ store.semesterMetrics().pct }}%</span>
+          </div>
+          <p3-progress-bar
+            [percent]="store.semesterMetrics().pct"
+            accent="cyan"
+            [height]="7"
+          />
+        </div>
+      }
     </div>
   </section>
 </aside>

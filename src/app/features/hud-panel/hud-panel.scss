@@ -70,13 +70,11 @@
   color: var(--p3-navy);
   transform: skewX(-12deg);
   font-variant-numeric: tabular-nums;
-  text-align: center;
   display: inline-flex;
   align-items: baseline;
 }
 
 .hud-clock-colon {
-  display: inline-block;
   margin: 0 2px;
   color: var(--p3-royal);
   animation: p3ClockBlink 1s steps(1, end) infinite;
@@ -84,11 +82,11 @@
 
 .today-hero {
   display: grid;
-  grid-template-columns: 68px 1fr 80px;
+  grid-template-columns: 68px 1fr;
   align-items: center;
-  column-gap: 8px;
+  column-gap: 12px;
   height: 66px;
-  padding: 0 0 14px 0;
+  padding-bottom: 14px;
   flex-shrink: 0;
 }
 
@@ -98,7 +96,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-impact);
-  font-size: 48px;
+  font-size: 50px;
   line-height: 0.84;
   color: #ffffff;
   letter-spacing: -0.04em;
@@ -110,15 +108,14 @@
 .today-meta {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
   min-width: 0;
 }
 
 .today-weekday {
   font-family: var(--font-impact);
-  font-size: 17.5px;
-  line-height: 0.94;
+  font-size: 19px;
+  line-height: 0.96;
   color: #ffffff;
   text-transform: uppercase;
   letter-spacing: -0.02em;
@@ -127,91 +124,27 @@
   text-shadow: 0 4px 16px rgba(3, 12, 54, 0.58);
 
   &.is-long {
-    font-size: 15px;
+    font-size: 16.5px;
   }
 }
 
 .today-event-summary {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: #9bf8ff;
   white-space: nowrap;
   text-shadow: 0 2px 10px rgba(3, 12, 54, 0.72);
 
   &.is-free {
-    color: rgba(214, 236, 255, 0.78);
+    color: rgba(214, 236, 255, 0.76);
     font-weight: 600;
   }
 }
 
-.hud-mini-add-wrap {
-  position: relative;
-  width: 80px;
-  height: 36px;
-  justify-self: end;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 3px -3px -3px 4px;
-    background: var(--p3-cyan);
-    @include slant-parallelogram(8px);
-    opacity: 0.78;
-    pointer-events: none;
-    transition: transform 0.16s $p3-ease-snap, opacity 0.16s ease;
-  }
-
-  &:hover {
-    &::before {
-      transform: translate(2px, 2px);
-      opacity: 1;
-    }
-
-    .hud-mini-add {
-      background: var(--p3-cyan);
-      color: var(--p3-navy);
-      transform: translate(-1px, -1px);
-    }
-
-    .hud-mini-add-plus {
-      color: var(--p3-navy);
-    }
-  }
-}
-
-.hud-mini-add {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: none;
-  background: linear-gradient(135deg, #071968 0%, #030d3d 100%);
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  @include slant-parallelogram(8px);
-  box-shadow: inset 0 0 0 1.5px rgba(58, 244, 253, 0.72);
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s $p3-ease-snap;
-}
-
-.hud-mini-add-plus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--p3-cyan);
-  font-size: 16px;
-  line-height: 1;
-  transition: color 0.15s ease;
+.skel-summary-bar {
+  display: inline-block;
+  width: 66px;
+  height: 12px;
 }
 
 .agenda-section {
@@ -224,7 +157,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 
   &.is-compact {
     margin-bottom: 8px;
@@ -239,18 +172,17 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  padding-left: 22px;
+  gap: 6px;
+  padding-left: 20px;
 
   &::before {
     content: "";
     position: absolute;
     left: 4px;
-    top: 7px;
-    bottom: 10px;
+    top: 14px;
+    bottom: 14px;
     width: 2px;
-    background: linear-gradient(180deg, var(--p3-cyan) 0%, rgba(58, 244, 253, 0.35) 100%);
-    filter: drop-shadow(0 1px 4px rgba(2, 8, 38, 0.85));
+    background: linear-gradient(180deg, var(--p3-cyan) 0%, rgba(58, 244, 253, 0.3) 100%);
   }
 
   &.is-empty {
@@ -262,28 +194,47 @@
   }
 }
 
-.timeline-item {
+.hud-radar-btn,
+.timeline-row-btn,
+.milestone-btn {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.timeline-row-btn:hover .row-chevron,
+.hud-radar-btn:hover .row-chevron {
+  transform: translateX(2px);
+  color: var(--p3-cyan);
+}
+
+.timeline-row-btn {
   position: relative;
+  border: none;
+  background: transparent;
   display: grid;
-  grid-template-columns: 46px 1fr auto;
+  grid-template-columns: 44px 1fr auto;
   gap: 8px;
-  align-items: start;
+  align-items: center;
+  padding: 7px 6px;
+  margin-left: -4px;
+  transition: background 0.14s ease;
 
   &::before {
     content: "";
     position: absolute;
-    left: -22px;
-    top: 4px;
+    left: -16px;
+    top: 12px;
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: var(--p3-cyan);
-    box-shadow: 0 0 0 3px rgba(58, 244, 253, 0.3), 0 1px 8px rgba(2, 8, 38, 0.9);
+    box-shadow: 0 0 0 3px rgba(58, 244, 253, 0.28);
   }
 
-  &:hover .timeline-actions,
-  &:focus-within .timeline-actions {
-    opacity: 1;
+  &:hover {
+    background: rgba(58, 244, 253, 0.12);
   }
 
   &.is-current-hour {
@@ -292,29 +243,17 @@
       animation: p3YellowNodePulse 1.5s ease-in-out infinite;
     }
 
-    .timeline-time {
-      color: var(--p3-yellow);
-      text-shadow: 0 1px 3px rgba(2, 8, 40, 0.96), 0 0 12px rgba(254, 240, 71, 0.58);
-    }
-
+    .timeline-time,
     .timeline-title {
       color: var(--p3-yellow);
-      text-shadow: 0 1px 3px rgba(2, 8, 40, 0.96), 0 0 12px rgba(254, 240, 71, 0.45);
-    }
-
-    .timeline-sub {
-      color: #fff8c4;
-      text-shadow: 0 1px 3px rgba(2, 8, 40, 0.96);
     }
   }
-}
 
-.timeline-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  opacity: 0;
-  transition: opacity 0.14s ease;
+  .exception-badge.is-live {
+    font-size: 9px;
+    padding: 1.5px 6px;
+    flex-shrink: 0;
+  }
 }
 
 .timeline-time {
@@ -322,44 +261,50 @@
   font-weight: 800;
   color: #84fbff;
   font-variant-numeric: tabular-nums;
+  align-self: start;
   padding-top: 1px;
-  text-shadow: 0 1px 3px rgba(2, 8, 40, 0.96), 0 2px 12px rgba(2, 10, 48, 0.9);
+  text-shadow: 0 1px 4px rgba(2, 8, 40, 0.9);
+}
+
+.timeline-body {
+  min-width: 0;
+}
+
+.timeline-title-line,
+.timeline-sub-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.timeline-sub-line {
+  margin-top: 3px;
+}
+
+.timeline-title,
+.timeline-sub,
+.hud-radar-name,
+.milestone-name,
+.milestone-date {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .timeline-title {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #ffffff;
   line-height: 1.2;
-  text-shadow: 0 1px 3px rgba(2, 8, 40, 0.96), 0 2px 12px rgba(2, 10, 48, 0.9);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.timeline-mod-tag {
-  font-family: var(--font-ui);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 1px 5px;
-  background: rgba(254, 240, 71, 0.22);
-  color: var(--p3-yellow);
-  text-shadow: none;
-
-  &.is-virtual {
-    background: rgba(248, 68, 217, 0.26);
-    color: #ffb0ef;
-  }
+  text-shadow: 0 1px 4px rgba(2, 8, 40, 0.9);
 }
 
 .timeline-sub {
   font-size: 11.5px;
   font-weight: 600;
-  color: rgba(235, 246, 255, 0.94);
-  margin-top: 2px;
-  text-shadow: 0 1px 3px rgba(2, 8, 40, 0.96), 0 2px 10px rgba(2, 10, 48, 0.88);
+  color: rgba(224, 242, 255, 0.9);
+  text-shadow: 0 1px 4px rgba(2, 8, 40, 0.9);
 }
 
 .agenda-empty-wrap {
@@ -367,49 +312,48 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  padding-top: 2px;
+  padding: 4px 0;
 }
 
 .hud-radar {
-  margin-top: 24px;
+  margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.hud-radar-item {
+.hud-upcoming-list {
   display: flex;
+  flex-direction: column;
+}
+
+.hud-radar-btn {
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 6px 0;
-  font-size: 12px;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+  padding: 8px 4px;
+  transition: background 0.14s ease;
 
   &:last-child {
     border-bottom: none;
   }
-}
 
-.hud-radar-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
+  &:hover {
+    background: rgba(58, 244, 253, 0.1);
+  }
 
-.hud-radar-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
+  &.is-milestone .hud-radar-date {
+    color: var(--p3-gold);
+  }
 }
 
 .hud-radar-name {
+  font-size: 12.5px;
   font-weight: 700;
   color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   text-shadow: 0 1px 6px rgba(2, 10, 44, 0.6);
 }
 
@@ -419,28 +363,39 @@
   font-style: italic;
   font-size: 14px;
   color: #9eefff;
-  flex-shrink: 0;
-  text-shadow: 0 1px 6px rgba(2, 10, 44, 0.6);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .milestone-footer {
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.milestone-row {
-  display: flex;
+.milestone-btn {
+  border: 1px solid rgba(243, 198, 79, 0.34);
+  border-top: 2px solid var(--p3-gold);
+  @include p3-glass(0.76, 12px);
+  padding: 11px 12px 11px 14px;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
   align-items: center;
-  gap: 12px;
-  background: linear-gradient(90deg, rgba(243, 198, 79, 0.22) 0%, rgba(4, 15, 58, 0.72) 48%);
-  border-left: 4px solid var(--p3-gold);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  padding: 11px 14px;
+  gap: 10px;
   @include chamfer-br(10px);
+  transition: background 0.14s ease, border-color 0.14s ease;
+
+  &:hover {
+    background: rgba(12, 28, 86, 0.88);
+    border-color: rgba(243, 198, 79, 0.65);
+
+    .row-chevron {
+      transform: translateX(2px);
+      color: var(--p3-gold);
+    }
+  }
 }
 
 .milestone-days-num {
@@ -451,7 +406,6 @@
   line-height: 0.82;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  min-width: 38px;
 }
 
 .milestone-info {
@@ -474,15 +428,12 @@
   font-weight: 800;
   color: #ffffff;
   line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .milestone-date {
   font-size: 11px;
   font-weight: 600;
-  color: rgba(206, 232, 255, 0.82);
+  color: rgba(206, 232, 255, 0.84);
 }
 
 .semester-progress {
@@ -498,7 +449,6 @@
   font-size: 11.5px;
   font-weight: 700;
   color: rgba(224, 242, 255, 0.9);
-  text-shadow: 0 1px 6px rgba(2, 10, 44, 0.6);
 }
 
 .semester-progress-pct {
@@ -507,152 +457,21 @@
   font-style: italic;
   font-size: 16px;
   color: var(--p3-cyan);
+  font-variant-numeric: tabular-nums;
 }
 
+.skel-timeline-item { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 9px 4px; align-items: center; }
+.skel-lines { display: flex; flex-direction: column; gap: 6px; }
+.skel-upcoming-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); &:last-child { border-bottom: none; } }
+.skel-milestone-box { height: 68px; background: rgba(4, 15, 58, 0.72); border: 1px solid rgba(255, 255, 255, 0.12); padding: 11px 14px; display: flex; gap: 12px; align-items: center; @include chamfer-br(10px); }
+
 @media (max-width: 1380px) {
-  .right-column {
-    padding: 2px 4px 2px 10px;
-  }
-
-  .hud-panel {
-    padding: 4px 2px 6px 2px;
-  }
-
-  .hud-clock-ribbon {
-    width: calc(100% + 22px);
-    height: 54px;
-    margin: 0 -22px 12px 0;
-    padding: 0 20px 0 12px;
-  }
-
-  .hud-clock-time {
-    font-size: 40px;
-  }
-
-  .today-hero {
-    grid-template-columns: 56px 1fr 74px;
-    column-gap: 6px;
-    height: 54px;
-    padding: 0 0 10px 0;
-  }
-
-  .today-big-num {
-    width: 56px;
-    font-size: 42px;
-  }
-
-  .today-weekday {
-    font-size: 16px;
-
-    &.is-long {
-      font-size: 13.5px;
-    }
-  }
-
-  .today-event-summary {
-    font-size: 11px;
-  }
-
-  .hud-mini-add-wrap {
-    width: 74px;
-    height: 32px;
-  }
-
-  .hud-mini-add {
-    font-size: 13.5px;
-    gap: 4px;
-  }
-
-  .hud-mini-add-plus {
-    font-size: 14px;
-  }
-
-  .hud-section-head {
-    margin-bottom: 8px;
-
-    &.is-compact {
-      margin-bottom: 6px;
-    }
-  }
-
-  .agenda-title {
-    font-size: 14px;
-  }
-
-  .timeline {
-    gap: 10px;
-    padding-left: 19px;
-  }
-
-  .timeline-item {
-    grid-template-columns: 42px 1fr auto;
-    gap: 6px;
-
-    &::before {
-      left: -19px;
-      width: 9px;
-      height: 9px;
-    }
-  }
-
-  .timeline-time {
-    font-size: 12px;
-  }
-
-  .timeline-title {
-    font-size: 13.5px;
-  }
-
-  .timeline-sub {
-    font-size: 11px;
-  }
-
-  .hud-radar {
-    margin-top: 14px;
-    padding-top: 10px;
-  }
-
-  .hud-radar-item {
-    padding: 4px 0;
-    font-size: 11.5px;
-  }
-
-  .hud-radar-date {
-    font-size: 13px;
-  }
-
-  .milestone-footer {
-    padding-top: 10px;
-    gap: 8px;
-  }
-
-  .milestone-row {
-    gap: 10px;
-    padding: 8px 12px;
-  }
-
-  .milestone-days-num {
-    font-size: 34px;
-    min-width: 32px;
-  }
-
-  .milestone-name {
-    font-size: 12.5px;
-  }
-
-  .milestone-date {
-    font-size: 10.5px;
-  }
-
-  .semester-progress {
-    gap: 5px;
-  }
-
-  .semester-progress-head {
-    font-size: 11px;
-  }
-
-  .semester-progress-pct {
-    font-size: 14.5px;
-  }
+  .right-column { padding: 2px 4px 2px 10px; }
+  .hud-clock-ribbon { width: calc(100% + 22px); height: 54px; margin: 0 -22px 12px 0; padding: 0 20px 0 12px; }
+  .hud-clock-time { font-size: 40px; }
+  .today-hero { grid-template-columns: 56px 1fr; column-gap: 8px; height: 54px; padding-bottom: 10px; }
+  .today-big-num { width: 56px; font-size: 42px; }
+  .today-weekday { font-size: 16px; &.is-long { font-size: 13.5px; } }
+  .hud-radar { margin-top: 14px; padding-top: 10px; }
+  .milestone-days-num { font-size: 34px; }
 }

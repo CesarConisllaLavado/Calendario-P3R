@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 0 24px 0;
+  padding: 20px 0 22px 0;
 }
 
 .sidebar-top {
@@ -22,30 +22,26 @@
   gap: 34px;
 }
 
-.sidebar-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .brand-slot {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   padding: 0 16px 0 26px;
+  height: 83px;
+  flex-shrink: 0;
 }
 
 .brand-lockup {
   width: 138px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  aspect-ratio: 1024 / 612;
+  display: block;
 }
 
 .brand-logo-img {
   display: block;
-  width: 100%;
-  height: auto;
+  width: 138px;
+  height: 82px;
+  object-fit: contain;
   user-select: none;
 }
 
@@ -113,81 +109,12 @@
   }
 }
 
-.guest-nudge {
-  margin: 0 10px 0 18px;
-  padding: 10px 11px 11px 12px;
-  @include p3-glass(0.76, 12px);
-  border-left: 3.5px solid var(--p3-cyan);
-  @include chamfer-br(10px);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  box-shadow: 0 10px 24px rgba(2, 8, 38, 0.38);
-}
-
-.guest-nudge-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.guest-nudge-kicker {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-style: italic;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--p3-gold);
-}
-
-.guest-nudge-close {
+.sidebar-footer {
+  width: calc(100% - 12px);
+  margin-left: 12px;
+  padding: 8px 12px 8px 10px;
   border: none;
   background: transparent;
-  color: rgba(206, 232, 255, 0.65);
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 1px 3px;
-  line-height: 1;
-
-  &:hover {
-    color: #ffffff;
-  }
-}
-
-.guest-nudge-text {
-  font-size: 11px;
-  line-height: 1.35;
-  font-weight: 600;
-  color: rgba(232, 244, 255, 0.92);
-}
-
-.guest-nudge-cta {
-  width: 100%;
-  height: 28px;
-  border: none;
-  background: var(--p3-cyan);
-  color: var(--p3-navy);
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-style: italic;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  @include slant-parallelogram(6px);
-  transition: background 0.14s ease, transform 0.14s ease;
-
-  &:hover {
-    background: #82fdff;
-    transform: translateY(-1px);
-  }
-}
-
-.sidebar-footer {
-  padding: 0 10px 0 18px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -199,26 +126,33 @@
   letter-spacing: 0.03em;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease;
+  text-align: left;
+  transition: color 0.14s ease, background 0.14s ease;
 
   &:hover {
+    background: rgba(58, 244, 253, 0.1);
     color: var(--p3-cyan);
+
+    .row-chevron {
+      transform: translateX(2px);
+      color: var(--p3-cyan);
+    }
   }
 }
 
 .avatar-badge {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: rgba(5, 18, 76, 0.65);
+  background: rgba(5, 18, 76, 0.68);
   border: 1.5px solid rgba(58, 244, 253, 0.65);
   display: grid;
   place-items: center;
   font-family: var(--font-display);
   font-weight: 800;
   font-style: italic;
-  font-size: 16px;
+  font-size: 15px;
   color: #ffffff;
   letter-spacing: 0.04em;
 
@@ -230,15 +164,17 @@
 
 .footer-divider {
   width: 1px;
-  height: 24px;
+  height: 22px;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.26);
 }
 
 .footer-label {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -256,16 +192,18 @@
     gap: 22px;
   }
 
-  .sidebar-bottom {
-    gap: 10px;
-  }
-
   .brand-slot {
     padding: 0 12px 0 20px;
+    height: 74px;
   }
 
   .brand-lockup {
     width: 122px;
+  }
+
+  .brand-logo-img {
+    width: 122px;
+    height: 73px;
   }
 
   .nav-list {
@@ -277,23 +215,10 @@
     font-size: 22px;
   }
 
-  .guest-nudge {
-    margin: 0 8px 0 14px;
-    padding: 8px 9px 9px 10px;
-    gap: 5px;
-  }
-
-  .guest-nudge-text {
-    font-size: 10.5px;
-  }
-
-  .guest-nudge-cta {
-    height: 25px;
-    font-size: 13px;
-  }
-
   .sidebar-footer {
-    padding: 0 8px 0 14px;
+    margin-left: 8px;
+    width: calc(100% - 8px);
+    padding: 7px 10px 7px 8px;
     gap: 8px;
     font-size: 17px;
   }
