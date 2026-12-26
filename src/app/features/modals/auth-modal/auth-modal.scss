@@ -12,7 +12,7 @@
   margin-bottom: 14px;
   padding: 9px 12px;
   background: rgba(239, 22, 70, 0.18);
-  border-left: 3px solid var(--p3-crimson);
+  border: 1px solid rgba(255, 107, 133, 0.45);
   color: #ffb3c2;
   font-size: 12px;
   font-weight: 700;
@@ -109,7 +109,7 @@
 .auth-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   margin-top: 18px;
   padding-top: 14px;
@@ -130,7 +130,7 @@
 .auth-sent-card {
   padding: 14px 16px;
   background: rgba(5, 16, 68, 0.78);
-  border-left: 3.5px solid var(--p3-cyan);
+  border: 1px solid rgba(58, 244, 253, 0.34);
   display: flex;
   flex-direction: column;
   gap: 12px;

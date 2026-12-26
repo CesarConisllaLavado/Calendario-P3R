@@ -1,7 +1,7 @@
 <p3-modal
   [open]="store.subjectModalOpen()"
   [title]="modalTitle()"
-  (closed)="store.closeModals()"
+  (closed)="closeClean()"
 >
   <form class="p3-form" (ngSubmit)="onSubmit()">
     <div class="p3-form-row">
@@ -18,19 +18,21 @@
         />
       </div>
       <div class="p3-field">
-        <label class="p3-label" for="subTypeInput">Color</label>
-        <select id="subTypeInput" class="p3-select" name="type" [(ngModel)]="type">
-          <option value="cyan">Cian</option>
-          <option value="crimson">Carmesí</option>
-          <option value="amber">Amarillo</option>
-          <option value="royal">Azul Real</option>
-          <option value="magenta">Magenta</option>
-        </select>
+        <label class="p3-label" for="subProgressInput">Avance (%)</label>
+        <input
+          id="subProgressInput"
+          class="p3-input"
+          type="number"
+          name="progress"
+          min="0"
+          max="100"
+          [(ngModel)]="progress"
+        />
       </div>
     </div>
 
     <div class="p3-field">
-      <label class="p3-label" for="subNameInput">Nombre de la materia</label>
+      <label class="p3-label" for="subNameInput">Nombre</label>
       <input
         id="subNameInput"
         class="p3-input"
@@ -51,7 +53,7 @@
           type="text"
           name="prof"
           [(ngModel)]="prof"
-          placeholder="Ej. Prof. Vega · Aula 301"
+          placeholder="Prof. Vega · Aula 301"
         />
       </div>
       <div class="p3-field">
@@ -62,14 +64,38 @@
           type="text"
           name="schedule"
           [(ngModel)]="schedule"
-          placeholder="Ej. LUN 10:00, MIÉ 10:00"
+          placeholder="Lun 10:00, Mié 10:00"
         />
       </div>
     </div>
 
     <div class="p3-modal-actions">
-      <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">Cancelar</button>
-      <button class="cta-new-event" type="submit">Guardar materia</button>
+      @if (confirmDelete()) {
+        <div class="inline-confirm-bar">
+          <span class="inline-confirm-text">¿Eliminar esta materia?</span>
+          <div class="inline-confirm-actions">
+            <button class="p3-btn-ghost" type="button" (click)="confirmDelete.set(false)">
+              Cancelar
+            </button>
+            <button class="p3-btn-danger-solid" type="button" (click)="confirmDeleteSubject()">
+              Eliminar
+            </button>
+          </div>
+        </div>
+      } @else {
+        @if (isEditing()) {
+          <button
+            class="p3-btn-danger-ghost"
+            style="margin-right: auto"
+            type="button"
+            (click)="confirmDelete.set(true)"
+          >
+            Eliminar
+          </button>
+        }
+        <button class="p3-btn-ghost" type="button" (click)="closeClean()">Cancelar</button>
+        <button class="cta-new-event" type="submit">Guardar</button>
+      }
     </div>
   </form>
 </p3-modal>

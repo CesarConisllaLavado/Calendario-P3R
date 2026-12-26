@@ -7,6 +7,7 @@ import {
   RecurringCategory,
   RecurringDurationMode,
   RecurringTimeSlot,
+  Subject,
 } from '../../../core/models/calendar.models';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
 import { P3ModalComponent } from '../../../shared/components/p3-modal/p3-modal';
@@ -31,6 +32,9 @@ export class EventModalComponent {
   milestone = false;
 
   readonly isRecurring = signal<boolean>(false);
+  readonly selectedSubject = signal<string | null>(null);
+  readonly confirmDelete = signal<boolean>(false);
+
   category: RecurringCategory = 'clase';
   modality: ActivityModality = 'presencial';
   readonly slots = signal<RecurringTimeSlot[]>([{ weekday: 0, time: '09:00', endTime: '10:30' }]);
@@ -43,9 +47,9 @@ export class EventModalComponent {
   );
 
   readonly modalTitle = computed(() => {
-    if (this.store.editingRecurringId()) return 'Editar Actividad';
-    if (this.store.editingEventRef()) return 'Editar Evento';
-    return this.isRecurring() ? 'Nueva Actividad' : 'Nuevo Evento';
+    if (this.store.editingRecurringId()) return 'Editar actividad';
+    if (this.store.editingEventRef()) return 'Editar evento';
+    return this.isRecurring() ? 'Nueva actividad' : 'Nuevo evento';
   });
 
   constructor() {
@@ -59,8 +63,15 @@ export class EventModalComponent {
         this.type = prefill?.type ?? 'cyan';
         this.milestone = Boolean(prefill?.milestone);
         this.isRecurring.set(Boolean(prefill?.isRecurring));
+        this.confirmDelete.set(false);
         this.category = prefill?.category ?? 'clase';
         this.modality = prefill?.modality ?? 'presencial';
+
+        const matchedSub = this.store
+          .subjects()
+          .find((s) => this.title.toLowerCase().includes(s.name.toLowerCase()));
+        this.selectedSubject.set(matchedSub?.name ?? null);
+
         const initialSlots: RecurringTimeSlot[] = prefill?.slots?.length
           ? prefill.slots.map((s) => ({
               weekday: s.weekday,
@@ -78,6 +89,22 @@ export class EventModalComponent {
         this.endDate = prefill?.endDate ?? '';
       }
     });
+  }
+
+  pickSubject(s: Subject): void {
+    this.selectedSubject.set(s.name);
+    if (!this.title.trim()) {
+      this.title = s.name;
+    }
+    if (!this.sub.trim() && s.prof) {
+      const parts = s.prof.split('·');
+      this.sub = parts[1] ? parts[1].trim() : s.prof;
+    }
+    this.type = s.type === 'magenta' ? 'cyan' : s.type;
+  }
+
+  clearSelectedSubject(): void {
+    this.selectedSubject.set(null);
   }
 
   addSlot(): void {
@@ -122,6 +149,11 @@ export class EventModalComponent {
     );
   }
 
+  closeClean(): void {
+    this.confirmDelete.set(false);
+    this.store.closeModals();
+  }
+
   onSubmit(): void {
     if (this.isRecurring()) {
       this.store.saveRecurringActivity({
@@ -148,18 +180,18 @@ export class EventModalComponent {
     });
   }
 
-  onDeleteEditing(): void {
+  confirmDeleteEditing(): void {
     const recId = this.store.editingRecurringId();
     if (recId) {
-      this.store.closeModals();
       this.store.deleteRecurringActivity(recId);
+      this.closeClean();
       return;
     }
 
     const evRef = this.store.editingEventRef();
     if (evRef) {
-      this.store.closeModals();
-      this.store.requestDeleteEventItem(evRef.iso, evRef.idx);
+      this.store.deleteEventItem(evRef.iso, evRef.idx);
+      this.closeClean();
     }
   }
 }

@@ -10,11 +10,8 @@ import { PwaService } from './core/services/pwa.service';
 import { CalendarViewComponent } from './features/calendar/calendar-view/calendar-view';
 import { HudPanelComponent } from './features/hud-panel/hud-panel';
 import { AuthModalComponent } from './features/modals/auth-modal/auth-modal';
-import { DeleteConfirmModalComponent } from './features/modals/delete-confirm-modal/delete-confirm-modal';
 import { EventModalComponent } from './features/modals/event-modal/event-modal';
-import { EventsManagerModalComponent } from './features/modals/events-manager-modal/events-manager-modal';
 import { OnboardingModalComponent } from './features/modals/onboarding-modal/onboarding-modal';
-import { ResetModalComponent } from './features/modals/reset-modal/reset-modal';
 import { SettingsModalComponent } from './features/modals/settings-modal/settings-modal';
 import { SubjectModalComponent } from './features/modals/subject-modal/subject-modal';
 import { ScheduleViewComponent } from './features/schedule/schedule-view';
@@ -37,13 +34,10 @@ import { UpdateBannerComponent } from './shared/components/update-banner/update-
     TasksViewComponent,
     SemesterViewComponent,
     EventModalComponent,
-    EventsManagerModalComponent,
-    DeleteConfirmModalComponent,
     SubjectModalComponent,
     SettingsModalComponent,
     AuthModalComponent,
     OnboardingModalComponent,
-    ResetModalComponent,
     UpdateBannerComponent,
     NotificationOverlayComponent,
   ],
@@ -92,14 +86,6 @@ export class AppComponent {
     }
 
     if (event.key === 'Escape') {
-      if (this.store.resetModalOpen()) {
-        this.store.closeResetModal();
-        return;
-      }
-      if (this.store.pendingDeleteEvent()) {
-        this.store.cancelDeleteEventItem();
-        return;
-      }
       this.store.closeModals();
     }
   }

@@ -5,7 +5,7 @@
   gap: 10px;
   padding: 8px 10px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(58, 244, 253, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .account-meta {
@@ -36,21 +36,20 @@
   white-space: nowrap;
 }
 
+/* Rule #1: Clean uniform border, zero decorative colored left bar */
 .p3-sync-status {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
-  background: rgba(58, 244, 253, 0.08);
-  border-left: 3px solid var(--p3-cyan);
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 11.5px;
   font-weight: 700;
   color: rgba(214, 238, 255, 0.92);
 
   &.is-offline {
-    border-left-color: rgba(255, 255, 255, 0.35);
-
     .p3-sync-dot {
       background: rgba(255, 255, 255, 0.45);
       box-shadow: none;
@@ -58,7 +57,8 @@
   }
 
   &.is-error {
-    border-left-color: var(--p3-crimson);
+    border-color: rgba(255, 107, 133, 0.48);
+    background: rgba(239, 22, 70, 0.14);
 
     .p3-sync-dot {
       background: var(--p3-crimson);
@@ -96,4 +96,20 @@
 .utility-restore-btn {
   padding: 6px 10px;
   font-size: 11.5px;
+}
+
+.inline-reset-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(239, 22, 70, 0.14);
+  border: 1px solid rgba(255, 107, 133, 0.45);
+}
+
+.inline-reset-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  align-items: center;
 }

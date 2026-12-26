@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { CalendarStoreService } from '../../../core/services/calendar-store.service';
@@ -23,6 +23,9 @@ export class SettingsModalComponent {
   totalWeeks = 18;
   useRealToday = false;
 
+  readonly confirmReset = signal(false);
+  resetConfirmWord = '';
+
   constructor() {
     effect(() => {
       if (this.store.settingsModalOpen()) {
@@ -31,12 +34,41 @@ export class SettingsModalComponent {
         this.semesterStart = s.semesterStart;
         this.totalWeeks = this.store.totalWeeks();
         this.useRealToday = Boolean(s.useRealToday);
+        this.confirmReset.set(false);
+        this.resetConfirmWord = '';
       }
     });
   }
 
   onSyncNow(): void {
     void this.store.syncNowManual();
+  }
+
+  startReset(): void {
+    this.resetConfirmWord = '';
+    this.confirmReset.set(true);
+  }
+
+  cancelReset(): void {
+    this.resetConfirmWord = '';
+    this.confirmReset.set(false);
+  }
+
+  canConfirmReset(): boolean {
+    return this.resetConfirmWord.trim().toUpperCase() === 'REINICIAR';
+  }
+
+  executeReset(): void {
+    if (!this.canConfirmReset()) return;
+    this.confirmReset.set(false);
+    this.resetConfirmWord = '';
+    this.store.confirmResetCalendar();
+  }
+
+  closeClean(): void {
+    this.confirmReset.set(false);
+    this.resetConfirmWord = '';
+    this.store.closeModals();
   }
 
   onSubmit(): void {

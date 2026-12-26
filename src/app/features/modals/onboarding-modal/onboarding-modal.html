@@ -1,21 +1,17 @@
 <!-- Creado: 2026-12-14 08:48 -->
 <p3-modal
   [open]="store.onboardingModalOpen()"
-  title="Bienvenido"
+  title="Configuración inicial"
   (closed)="store.chooseOnboardingDemo()"
 >
-  <p class="onboarding-intro">
-    Tu cuenta está lista y sincronizada en la nube. Elige cómo prefieres iniciar tu calendario:
-  </p>
-
   <div class="onboarding-options">
     <button
       class="onboarding-primary-btn"
       type="button"
       (click)="store.chooseOnboardingClean()"
     >
-      <span class="onboarding-opt-title">Empezar limpio</span>
-      <span class="onboarding-opt-sub">Calendario vacío usando la fecha real de hoy</span>
+      <span class="onboarding-opt-title">Empezar vacío</span>
+      <span class="onboarding-opt-sub">Usar la fecha actual del equipo</span>
     </button>
 
     <button
@@ -23,8 +19,8 @@
       type="button"
       (click)="store.chooseOnboardingDemo()"
     >
-      <span class="onboarding-opt-title">Usar datos de ejemplo</span>
-      <span class="onboarding-opt-sub">Mantener materias, tareas y eventos demo para editarlos</span>
+      <span class="onboarding-opt-title">Cargar datos de ejemplo</span>
+      <span class="onboarding-opt-sub">Incluye materias, eventos y tareas editables</span>
     </button>
   </div>
 
@@ -34,7 +30,7 @@
       type="button"
       (click)="store.chooseOnboardingGuestClean()"
     >
-      Seguir sin cuenta y con calendario limpio
+      Seguir sin cuenta
     </button>
   </div>
 </p3-modal>

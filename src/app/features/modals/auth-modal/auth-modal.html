@@ -1,12 +1,8 @@
 <p3-modal
   [open]="store.authModalOpen()"
-  title="Acceder"
+  title="Iniciar sesión"
   (closed)="store.closeModals()"
 >
-  <p class="auth-intro">
-    Sincroniza tu calendario, materias y pendientes en la nube. Si es tu primera vez, tu cuenta se crea al instante.
-  </p>
-
   @if (errorMsg()) {
     <div class="auth-error" role="alert">{{ errorMsg() }}</div>
   }
@@ -15,16 +11,16 @@
     <div class="auth-sent-card" role="status">
       <div class="auth-sent-kicker">Enlace enviado</div>
       <p class="auth-sent-text">
-        Enviamos un enlace de acceso único a <strong>{{ sentEmail() }}</strong>. Revisa tu bandeja de entrada o spam (vence en 15 min).
+        Revisa <strong>{{ sentEmail() }}</strong>. El enlace vence en 15 min.
       </p>
       @if (devMagicLink()) {
         <a class="cta-new-event auth-dev-link" [href]="devMagicLink()">
-          Abrir enlace (modo local)
+          Abrir enlace
         </a>
       }
       <div class="auth-sent-actions">
         <button class="p3-btn-ghost" type="button" (click)="resetSentState()">
-          Usar otro correo
+          Otro correo
         </button>
         <button class="p3-btn-ghost" type="button" (click)="store.closeModals()">
           Cerrar
@@ -56,11 +52,11 @@
           d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.3 6.62l3.99 3.09c.94-2.84 3.59-4.95 6.71-4.95Z"
         />
       </svg>
-      <span>{{ googleLoading() ? 'Redirigiendo a Google...' : 'Continuar con Google' }}</span>
+      <span>{{ googleLoading() ? 'Conectando...' : 'Continuar con Google' }}</span>
     </button>
 
     <div class="auth-divider" aria-hidden="true">
-      <span>O usa un magic link</span>
+      <span>O con correo</span>
     </div>
 
     <form class="p3-form auth-magic-form" (ngSubmit)="onSendMagicLink()">
@@ -87,9 +83,8 @@
     </form>
 
     <div class="auth-footer">
-      <span class="auth-note">Sin contraseñas · Enlace único de 15 min</span>
       <button class="p3-btn-ghost auth-guest-btn" type="button" (click)="store.closeModals()">
-        Seguir como invitado
+        Seguir sin cuenta
       </button>
     </div>
   }
